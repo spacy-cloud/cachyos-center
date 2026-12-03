@@ -253,5 +253,60 @@
     "url": "https://github.com/spacy-cloud/cachyos-center/%252e%252e/%252e%252e/evil",
     "expect": "deny",
     "note": "doppelt kodiert, bleibt wörtlich im Repo (GitHub 404) – abgelehnt: Positivliste erlaubt keine ..-Segmente und kein %"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center?tab=readme-ov-file",
+    "expect": "allow",
+    "note": "Query am Repo"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center#readme",
+    "expect": "allow",
+    "note": "Fragment am Repo"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/issues?q=is%3Aopen+label%3Abug",
+    "expect": "allow",
+    "note": "Issue-Suche mit kodierter Query"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/blob/main/docs/installation.md#paket-bauen-und-installieren",
+    "expect": "allow",
+    "note": "Doku mit Anker"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/blob/main/docs/Übersicht.md",
+    "expect": "allow",
+    "note": "Unicode-Dateiname mit Großbuchstabe"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/blob/main/docs/日本語.md",
+    "expect": "allow",
+    "note": "CJK-Dateiname"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/releases/tag/v0.1.0",
+    "expect": "allow",
+    "note": "Release-Tag mit Punkten"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/compare/v0.1.0...main",
+    "expect": "allow",
+    "note": "Vergleich mit drei Punkten im Segment"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/blob/main/docs/a%2f..%2f..%2fx",
+    "expect": "deny",
+    "note": "kodierter Schrägstrich im Pfad (Positivliste: kein %)"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/..;a=b/..;/evil/repo",
+    "expect": "deny",
+    "note": "Semikolon-Segment mit Parameter (GitHub 200)"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/.../..",
+    "expect": "deny",
+    "note": "..-Segment nach drei Punkten"
   }
 ]
