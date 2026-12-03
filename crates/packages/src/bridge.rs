@@ -72,6 +72,14 @@ pub fn candidates() -> Vec<PathBuf> {
         if let Some(parent) = dir.parent() {
             list.push(parent.join(ALPM_BRIDGE_FILE));
         }
+        // Test binaries of Cargo's newer build-dir layout live in
+        // `target/debug/build/<crate>/<hash>/out/`; the bridge is in `target/debug`.
+        // Only unprivileged debug builds look that far up.
+        if !privileged && cfg!(debug_assertions) {
+            for ancestor in dir.ancestors().skip(2).take(3) {
+                list.push(ancestor.join(ALPM_BRIDGE_FILE));
+            }
+        }
     }
     list.push(Path::new(LIBEXEC_DIR).join(ALPM_BRIDGE_FILE));
     list
@@ -135,7 +143,7 @@ fn load() -> Result<Loaded, LoadError> {
         return Err(LoadError {
             problem: BackendProblem::BridgeMissing,
             reason: format!(
-                "{ALPM_BRIDGE_FILE} was not found (searched next to the executable and in {LIBEXEC_DIR})"
+                "{ALPM_BRIDGE_FILE} was not found (searched next to the executable, one level above it, the Cargo build directory of unprivileged debug builds and {LIBEXEC_DIR})"
             ),
         });
     }
@@ -240,6 +248,24 @@ pub fn status() -> BackendStatus {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn candidates_cover_the_target_dir_of_test_binaries() {
+        // Old layout: target/debug/deps/<test>; new layout: target/debug/build/<crate>/<hash>/out/<test>.
+        // In both cases the bridge in target/debug must be among the candidates.
+        if !cfg!(debug_assertions) || is_root() {
+            // The extra ancestors are only searched by unprivileged debug builds; release
+            // builds (PKGBUILD check()) look next to the executable and one level up.
+            return;
+        }
+        let exe = std::env::current_exe().unwrap();
+        let dir = exe.parent().unwrap();
+        let list = candidates();
+        for ancestor in dir.ancestors().take(5) {
+            let expected = ancestor.join(ALPM_BRIDGE_FILE);
+            assert!(list.contains(&expected), "{} missing", expected.display());
+        }
+    }
 
     #[test]
     fn candidates_end_with_system_location() {
