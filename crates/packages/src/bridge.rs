@@ -72,6 +72,14 @@ pub fn candidates() -> Vec<PathBuf> {
         if let Some(parent) = dir.parent() {
             list.push(parent.join(ALPM_BRIDGE_FILE));
         }
+        // Test binaries of Cargo's newer build-dir layout live in
+        // `target/debug/build/<crate>/<hash>/out/`; the bridge is in `target/debug`.
+        // Only unprivileged debug builds look that far up.
+        if !privileged && cfg!(debug_assertions) {
+            for ancestor in dir.ancestors().skip(2).take(3) {
+                list.push(ancestor.join(ALPM_BRIDGE_FILE));
+            }
+        }
     }
     list.push(Path::new(LIBEXEC_DIR).join(ALPM_BRIDGE_FILE));
     list
@@ -240,6 +248,19 @@ pub fn status() -> BackendStatus {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn candidates_cover_the_target_dir_of_test_binaries() {
+        // Old layout: target/debug/deps/<test>; new layout: target/debug/build/<crate>/<hash>/out/<test>.
+        // In both cases the bridge in target/debug must be among the candidates.
+        let exe = std::env::current_exe().unwrap();
+        let dir = exe.parent().unwrap();
+        let list = candidates();
+        for ancestor in dir.ancestors().take(5) {
+            let expected = ancestor.join(ALPM_BRIDGE_FILE);
+            assert!(list.contains(&expected), "{} missing", expected.display());
+        }
+    }
 
     #[test]
     fn candidates_end_with_system_location() {
