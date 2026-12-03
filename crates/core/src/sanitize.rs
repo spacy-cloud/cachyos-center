@@ -195,6 +195,19 @@ fn is_ident(c: char) -> bool {
 /// that is not glued to a word (so `std::io` and `::std` stay) and parses as an address, if need
 /// be without trailing `.`/`:`. Times, MAC addresses and package epochs do not parse.
 /// Word-like hex paths such as `dead::beef` are masked too; masking too much is the safe side.
+/// Longest run of hex digits, `:` and `.` that is still checked as an IPv6 address: the longest
+/// textual form (`ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255`) has 45 characters, plus room for
+/// trailing punctuation.
+const MAX_IPV6_RUN: usize = 64;
+
+/// Cheap plausibility check before parsing. `::` followed by letters only (`<T as Add>::add`,
+/// `Type::bed`) is a Rust path, not an address; real addresses written that way (`::1`,
+/// `::ffff:10.0.0.1`) contain a decimal digit.
+fn looks_like_ipv6(candidate: &str) -> bool {
+    candidate.bytes().any(|b| b.is_ascii_hexdigit())
+        && (!candidate.starts_with("::") || candidate.bytes().any(|b| b.is_ascii_digit()))
+}
+
 fn mask_ipv6(input: &str) -> String {
     let chars: Vec<(usize, char)> = input.char_indices().collect();
     let in_run = |c: char| c.is_ascii_hexdigit() || c == ':' || c == '.';
@@ -215,18 +228,20 @@ fn mask_ipv6(input: &str) -> String {
         let run_end = chars.get(j).map_or(input.len(), |(p, _)| *p);
         let run = &input[start..run_end];
         // Longest prefix that parses, dropping trailing `.` and `:` (sentence end, "addr: msg").
+        // An address has at most 45 characters; longer runs are skipped without trying every
+        // prefix, which would take quadratic time on long `::::` runs.
         let mut candidate = run;
         let mut parsed = false;
-        while candidate.matches(':').count() >= 2 {
-            if candidate.bytes().any(|b| b.is_ascii_hexdigit())
-                && candidate.parse::<std::net::Ipv6Addr>().is_ok()
-            {
-                parsed = true;
-                break;
-            }
-            match candidate.strip_suffix(['.', ':']) {
-                Some(shorter) => candidate = shorter,
-                None => break,
+        if run.len() <= MAX_IPV6_RUN {
+            while candidate.matches(':').count() >= 2 {
+                if looks_like_ipv6(candidate) && candidate.parse::<std::net::Ipv6Addr>().is_ok() {
+                    parsed = true;
+                    break;
+                }
+                match candidate.strip_suffix(['.', ':']) {
+                    Some(shorter) => candidate = shorter,
+                    None => break,
+                }
             }
         }
         let mut k = i + candidate.chars().count();

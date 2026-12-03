@@ -50,7 +50,6 @@ fn several_addresses_and_suffixes() {
 
 /// Hinweis: qualified Rust paths whose method name is a hex word are masked.
 #[test]
-#[ignore = "QA-Hinweis PR #4: `<T as Add>::add` wird zu `<T as Add><ip>`"]
 fn qualified_rust_methods_with_hex_names_stay() {
     for input in [
         "<u32 as core::ops::Add>::add called",
@@ -74,7 +73,6 @@ fn glued_addresses_are_masked() {
 
 /// Befund: long runs of `:`/`.` are scanned in quadratic time (O(n) before ebb178e).
 #[test]
-#[ignore = "QA-Befund PR #4: quadratische Laufzeit bei langen Doppelpunkt-Folgen"]
 fn long_colon_runs_are_linear() {
     let input = format!("a{}", ":".repeat(20_000));
     let started = Instant::now();
