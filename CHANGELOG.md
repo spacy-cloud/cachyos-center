@@ -33,13 +33,13 @@ Alle nennenswerten Änderungen dieses Projekts. Format angelehnt an
 - Aktivität und Diagnosebericht nennen bei Updateprüfungen die Zahl der gefundenen Updates; der
   Bericht zeigte dort „(+0 ~0 -0)“. Der Diagnosebericht nennt außerdem die Quelle jedes Eintrags
   (App, Timer, extern) und die Anzahl bei Gesundheitshinweisen.
-- Der Cache-Hinweis richtet sich nach dem, was `paccache -r` tatsächlich freigeben würde (alle
-  außer den drei neuesten Versionen je Paket, Versionsvergleich wie `vercmp`), nicht mehr nach
-  der Gesamtgröße. Vorher blieb er auch nach dem Aufräumen stehen.
 - Die Hyprland-Ansicht aktualisiert sich weiter, wenn ein Fenstertitel kein gültiges UTF-8 ist
   oder die Ereignisverbindung abreißt: Der Ereignisstrom liest verlustbehaftet, überspringt
   überlange Zeilen und verbindet sich mit wachsender Pause (bis 30 s) neu. Vorher endete er
   stumm. Der Ereignis-Socket muss wie der Befehls-Socket dem eigenen Benutzer gehören.
+- Der Cache-Hinweis richtet sich nach dem, was `paccache -r` tatsächlich freigeben würde (alle
+  außer den drei neuesten Versionen je Paket, Versionsvergleich wie `vercmp`), nicht mehr nach
+  der Gesamtgröße. Vorher blieb er auch nach dem Aufräumen stehen.
 
 ### Sicherheit
 - Jede schreibende Helper-Methode prüft den Bus-Absender per Polkit, auch das Abbrechen (eigene
