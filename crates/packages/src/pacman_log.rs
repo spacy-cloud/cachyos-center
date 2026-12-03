@@ -299,7 +299,7 @@ pub fn read_from(path: &Path, offset: u64) -> std::io::Result<(String, u64)> {
     let mut file = std::fs::File::open(path)?;
     let len = file.metadata()?.len();
     if len < offset {
-        // Log was rotated or truncated.
+        // Log was rotated or truncated; see [`read_since`] for evaluations that need to know.
         return Ok((String::new(), len));
     }
     file.seek(SeekFrom::Start(offset))?;
@@ -311,6 +311,95 @@ pub fn read_from(path: &Path, offset: u64) -> std::io::Result<(String, u64)> {
         String::from_utf8_lossy(&buf).into_owned(),
         offset + complete as u64,
     ))
+}
+
+/// Position in the pacman log: byte offset and the identity (device, inode) of the file the
+/// offset belongs to.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct LogPosition {
+    pub offset: u64,
+    pub file: Option<(u64, u64)>,
+    /// Fingerprint of the bytes right before `offset` ([`TAIL_BYTES`]). Detects a log that was
+    /// truncated in place (`copytruncate`, same inode) and has grown past the offset again.
+    pub tail: Option<u64>,
+}
+
+/// Length of the fingerprinted section before a position.
+pub const TAIL_BYTES: u64 = 256;
+
+/// FNV-1a: stable across Rust versions (the value is stored in the journal).
+fn fingerprint(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+        (h ^ u64::from(*b)).wrapping_mul(0x0000_0100_0000_01b3)
+    })
+}
+
+fn tail_of(file: &mut std::fs::File, offset: u64) -> std::io::Result<u64> {
+    let n = offset.min(TAIL_BYTES);
+    file.seek(SeekFrom::Start(offset - n))?;
+    let mut buf = Vec::with_capacity(n as usize);
+    (&mut *file).take(n).read_to_end(&mut buf)?;
+    Ok(fingerprint(&buf))
+}
+
+/// Current end of the log, the identity of the file and the fingerprint before the end.
+pub fn position(path: &Path) -> LogPosition {
+    use std::os::unix::fs::MetadataExt;
+    let Ok(mut file) = std::fs::File::open(path) else {
+        return LogPosition::default();
+    };
+    let Ok(m) = file.metadata() else {
+        return LogPosition::default();
+    };
+    LogPosition {
+        offset: m.len(),
+        file: Some((m.dev(), m.ino())),
+        tail: tail_of(&mut file, m.len()).ok(),
+    }
+}
+
+/// Result of [`read_since`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LogRead {
+    /// Complete lines written since the position, and the position after them.
+    Text { text: String, next: LogPosition },
+    /// The file is no longer the one the position belongs to (rotated, recreated) or is shorter
+    /// (truncated, rewritten). What was written since cannot be attributed reliably.
+    Replaced,
+}
+
+/// Reads the complete lines written since `pos`. A position without a file identity (older
+/// journals) only detects truncation.
+pub fn read_since(path: &Path, pos: &LogPosition) -> std::io::Result<LogRead> {
+    use std::os::unix::fs::MetadataExt;
+    // One descriptor for the identity check and the read: no race with a rotation in between.
+    let mut file = std::fs::File::open(path)?;
+    let meta = file.metadata()?;
+    let identity = (meta.dev(), meta.ino());
+    // Not a regular file (`LogFile = /dev/null`, a FIFO): nothing in it is evidence.
+    if !meta.is_file() || pos.file.is_some_and(|f| f != identity) || meta.len() < pos.offset {
+        return Ok(LogRead::Replaced);
+    }
+    if let Some(expected) = pos.tail
+        && tail_of(&mut file, pos.offset)? != expected
+    {
+        return Ok(LogRead::Replaced);
+    }
+    file.seek(SeekFrom::Start(pos.offset))?;
+    let mut buf = Vec::new();
+    (&mut file).take(MAX_READ_BYTES).read_to_end(&mut buf)?;
+    let complete = buf.iter().rposition(|b| *b == b'\n').map_or(0, |p| p + 1);
+    buf.truncate(complete);
+    let next_offset = pos.offset + complete as u64;
+    let tail = tail_of(&mut file, next_offset).ok();
+    Ok(LogRead::Text {
+        text: String::from_utf8_lossy(&buf).into_owned(),
+        next: LogPosition {
+            offset: next_offset,
+            file: Some(identity),
+            tail,
+        },
+    })
 }
 
 /// Current size of the log (start offset for [`read_from`]).

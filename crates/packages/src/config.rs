@@ -11,8 +11,16 @@ use cachyos_center_core::{AppError, AppResult, ErrorCode};
 /// Default pacman configuration file.
 pub const PACMAN_CONF: &str = "/etc/pacman.conf";
 
+/// Default pacman log (`LogFile` when `pacman.conf` sets none).
+pub const DEFAULT_LOG_FILE: &str = "/var/log/pacman.log";
+
 /// Reads the configuration from `pacman.conf` (or an alternative file for tests).
 pub fn load(conf_file: Option<&Path>) -> AppResult<AlpmConfig> {
+    read(conf_file).map(|(config, _)| config)
+}
+
+/// Like [`load`], plus the pacman log configured with `LogFile`.
+pub fn read(conf_file: Option<&Path>) -> AppResult<(AlpmConfig, PathBuf)> {
     let mut opts = pacmanconf::Options::new();
     if let Some(file) = conf_file {
         opts.pacman_conf(file.to_string_lossy().into_owned());
@@ -23,7 +31,11 @@ pub fn load(conf_file: Option<&Path>) -> AppResult<AlpmConfig> {
             format!("cannot read the pacman configuration: {e}"),
         )
     })?;
-    Ok(from_pacmanconf(conf))
+    // Only an absolute path is taken; anything else would depend on the working directory.
+    let log_file = Some(PathBuf::from(&conf.log_file))
+        .filter(|p| p.is_absolute())
+        .unwrap_or_else(|| PathBuf::from(DEFAULT_LOG_FILE));
+    Ok((from_pacmanconf(conf), log_file))
 }
 
 fn from_pacmanconf(conf: pacmanconf::Config) -> AlpmConfig {
@@ -103,5 +115,36 @@ mod tests {
         let config = load(None).expect("pacman-conf must work on an Arch based system");
         assert!(!config.db_path.is_empty());
         assert!(!config.repos.is_empty());
+    }
+
+    #[test]
+    fn log_file_and_db_path_come_from_the_configuration() {
+        if !Path::new("/usr/bin/pacman-conf").exists() {
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let conf = dir.path().join("pacman.conf");
+        // pacman-conf refuses a DBPath that does not exist.
+        let db = dir.path().join("pacman-db");
+        let logs = dir.path().join("log");
+        std::fs::create_dir_all(&db).unwrap();
+        std::fs::create_dir_all(&logs).unwrap();
+        std::fs::write(
+            &conf,
+            format!(
+                "[options]\nDBPath = {}/\nLogFile = {}\n",
+                db.display(),
+                logs.join("pacman-custom.log").display()
+            ),
+        )
+        .unwrap();
+        let (config, log) = read(Some(&conf)).unwrap();
+        assert_eq!(log, logs.join("pacman-custom.log"));
+        assert_eq!(lock_file(&config), db.join("db.lck"));
+
+        // Without LogFile pacman-conf reports the default.
+        std::fs::write(&conf, "[options]\n").unwrap();
+        let (_, log) = read(Some(&conf)).unwrap();
+        assert_eq!(log, PathBuf::from(DEFAULT_LOG_FILE));
     }
 }

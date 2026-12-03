@@ -39,11 +39,16 @@ impl PackageService {
     /// `check_state` are the locations of the isolated update-check database
     /// and its metadata (per user, or `/var/lib/cachyos-center` for the timer).
     pub fn new(check_db: PathBuf, check_state: PathBuf) -> Self {
+        // `LogFile` from pacman.conf; the default when the configuration cannot be read.
+        let (config, log_path) = match config::read(None) {
+            Ok((config, log)) => (Ok(config), log),
+            Err(e) => (Err(e), PathBuf::from(pacman_log::PACMAN_LOG)),
+        };
         Self {
-            config: config::load(None),
+            config,
             check_db,
             check_state,
-            log_path: PathBuf::from(pacman_log::PACMAN_LOG),
+            log_path,
             context: context::current(),
         }
     }

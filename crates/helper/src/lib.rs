@@ -52,6 +52,12 @@ pub async fn serve(config: HelperConfig) -> AppResult<()> {
         std::fs::create_dir_all(dir)?;
     }
     let packages = package_service(&config)?;
+    let mut config = config;
+    if config.pacman_conf.is_none() && config.is_production() {
+        // The productive log is the one pacman.conf names (`LogFile`); development mode keeps
+        // an explicit `--pacman-log`.
+        config.pacman_log = packages.log_path().to_path_buf();
+    }
     let engine = Engine::new(config.clone(), packages);
     engine.recover();
     let builder = match config.bus {
