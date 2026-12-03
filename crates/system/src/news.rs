@@ -106,8 +106,9 @@ pub fn parse_rss(xml: &str, source: NewsSource) -> Result<Vec<FeedItem>, String>
     let mut items = Vec::new();
     let (mut title, mut link, mut date) = (String::new(), String::new(), String::new());
     let mut saw_rss = false;
-    // A feed whose dates all fail to parse (e.g. a new date format) must not look like
-    // "no news": that would open the news gate for unattended installation.
+    // A feed whose items can all not be read (new date format, relative or http links, empty
+    // titles) or that ends early must not look like "no news": that would open the news gate
+    // for unattended installation.
     let (mut seen, mut undated) = (0usize, 0usize);
     loop {
         match reader.read_event() {
@@ -175,7 +176,12 @@ pub fn parse_rss(xml: &str, source: NewsSource) -> Result<Vec<FeedItem>, String>
                 };
                 append(&path, &resolved, &mut title, &mut link, &mut date);
             }
-            Ok(Event::Eof) => break,
+            Ok(Event::Eof) => {
+                if !path.is_empty() {
+                    return Err(format!("feed ends inside <{}>", path.join("><")));
+                }
+                break;
+            }
             Err(e) => return Err(format!("invalid feed: {e}")),
             _ => {}
         }
@@ -185,6 +191,9 @@ pub fn parse_rss(xml: &str, source: NewsSource) -> Result<Vec<FeedItem>, String>
     }
     if seen > 0 && undated == seen {
         return Err(format!("none of the {seen} items has a readable date"));
+    }
+    if seen > 0 && items.is_empty() {
+        return Err(format!("none of the {seen} items could be read"));
     }
     Ok(items)
 }

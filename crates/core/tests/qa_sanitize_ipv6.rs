@@ -59,14 +59,12 @@ fn leaves_non_addresses_alone() {
 }
 
 #[test]
-#[ignore = "QA-Befund PR #4: IPv6 in URLs wird nicht maskiert"]
 fn masks_ipv6_in_urls() {
     assert_masked("http://[2001:db8::1]:8080/path");
     assert_masked("https://[fe80::1%25eth0]/");
 }
 
 #[test]
-#[ignore = "QA-Befund PR #4: IPv6 nach '=' oder mit Satzzeichen/Doppelpunkt am Ende wird nicht maskiert"]
 fn masks_ipv6_with_prefix_or_suffix() {
     assert_masked("SRC=2001:db8::5 DST=2001:db8::6");
     assert_masked("from 2001:db8::1.");

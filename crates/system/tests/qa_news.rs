@@ -72,7 +72,6 @@ fn feed_whose_items_all_lack_pubdate_is_rejected() {
 /// Befund: quick-xml reports no error for unclosed tags at EOF, so a feed cut off
 /// inside the first (newest) item reads as "no news" (fail open).
 #[test]
-#[ignore = "QA-Befund PR #4: abgeschnittener Feed wirkt wie 'keine News'"]
 fn truncated_feed_is_rejected() {
     let xml = format!(
         r#"<rss version="2.0"><channel><title>t</title><item><title>NEU</title><link>https://a.example/n</link><pubDate>{D1}</pubDate>"#
@@ -84,7 +83,6 @@ fn truncated_feed_is_rejected() {
 /// Befund: dated items with relative links are all dropped and the feed reads as
 /// "no news" (fail open), e.g. after a switch to relative links.
 #[test]
-#[ignore = "QA-Befund PR #4: Feed mit nur relativen Links wirkt wie 'keine News'"]
 fn feed_whose_items_all_have_relative_links_is_rejected() {
     let xml = feed(&format!(
         "{}{}",
@@ -96,7 +94,6 @@ fn feed_whose_items_all_have_relative_links_is_rejected() {
 
 /// Befund: same for http:// links.
 #[test]
-#[ignore = "QA-Befund PR #4: Feed mit nur http-Links wirkt wie 'keine News'"]
 fn feed_whose_items_all_have_http_links_is_rejected() {
     let xml = feed(&item("A", "http://archlinux.org/news/a/", D1));
     assert!(parse_rss(&xml, NewsSource::ArchLinux).is_err());
@@ -104,7 +101,6 @@ fn feed_whose_items_all_have_http_links_is_rejected() {
 
 /// Befund: same for items without title.
 #[test]
-#[ignore = "QA-Befund PR #4: Feed mit nur leeren Titeln wirkt wie 'keine News'"]
 fn feed_whose_items_all_lack_titles_is_rejected() {
     let xml = feed(&item("", "https://archlinux.org/news/a/", D1));
     assert!(parse_rss(&xml, NewsSource::ArchLinux).is_err());
