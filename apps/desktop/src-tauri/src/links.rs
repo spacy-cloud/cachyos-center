@@ -17,9 +17,29 @@ const ALLOWED_HOSTS: [&str; 6] = [
 /// Path of the project repository on GitHub (lower case).
 const PROJECT_REPO: &str = "spacy-cloud/cachyos-center";
 
+/// Invisible characters that are neither control nor whitespace (zero-width, direction marks,
+/// byte order mark, soft hyphen). The frontend mirror rejects the same set.
+fn is_invisible(c: char) -> bool {
+    matches!(c, '\u{00ad}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2064}' | '\u{2066}'..='\u{2069}' | '\u{feff}')
+}
+
+/// `..`/`.` segments, also percent-encoded or with backslashes (browsers treat `\` as `/`):
+/// the browser resolves them, so a path that starts inside the repository could leave it.
+fn has_dot_segments(path: &str) -> bool {
+    path.contains('\\')
+        || path.to_ascii_lowercase().contains("%2e")
+        || path
+            .split('/')
+            .any(|segment| segment == "." || segment == "..")
+}
+
 /// Only `https://` URLs on the allow-listed hosts; GitHub only for the project repository.
 pub fn validate_url(url: &str) -> AppResult<()> {
-    if url.len() > 2048 || url.chars().any(|c| c.is_control() || c.is_whitespace()) {
+    if url.chars().count() > 2048
+        || url
+            .chars()
+            .any(|c| c.is_control() || c.is_whitespace() || is_invisible(c))
+    {
         return Err(AppError::invalid("invalid URL"));
     }
     let rest = url
@@ -37,9 +57,10 @@ pub fn validate_url(url: &str) -> AppResult<()> {
     }
     if host == "github.com" {
         let repo = path.to_ascii_lowercase();
-        let inside_repo = repo
-            .strip_prefix(PROJECT_REPO)
-            .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'));
+        let inside_repo = !has_dot_segments(&repo)
+            && repo
+                .strip_prefix(PROJECT_REPO)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'));
         if !inside_repo {
             return Err(AppError::invalid(
                 "only the project repository can be opened on GitHub",
