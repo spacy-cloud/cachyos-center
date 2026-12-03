@@ -24,7 +24,6 @@ fn running_as_root() -> bool {
 }
 
 #[test]
-#[ignore = "Befund: --pacman-log wird im Entwicklungsmodus ohne --pacman-conf stillschweigend ersetzt"]
 fn explicit_pacman_log_is_used_in_development_mode() {
     if running_as_root() || !Path::new("/usr/bin/dbus-run-session").exists() {
         return;
@@ -51,6 +50,7 @@ fn explicit_pacman_log_is_used_in_development_mode() {
                 pacman_log_offset: Some(0),
                 unit: None,
                 initiator_uid: Some(1000),
+                pacman_log_file: None,
             },
         )
         .unwrap();
