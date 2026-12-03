@@ -111,3 +111,7 @@ mod tests {
         assert!(validate_config_file("/home/u/x.pacnew", &known).is_err());
     }
 }
+
+#[cfg(test)]
+#[path = "links_qa_tests.rs"]
+mod qa_tests;
