@@ -218,5 +218,40 @@
     "url": "",
     "expect": "deny",
     "note": "leer"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/..;/..;/evil/repo",
+    "expect": "deny",
+    "note": "Semikolon-Segment: GitHub löst ..; serverseitig wie .. auf"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/..;x/..;x/evil/repo",
+    "expect": "deny",
+    "note": "Semikolon-Segment mit Parameter"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/.;/..;/..;/evil/repo",
+    "expect": "deny",
+    "note": "Semikolon-Segmente gemischt"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/..?x",
+    "expect": "deny",
+    "note": "Punktsegment vor Query: Browser öffnet github.com/spacy-cloud/"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/..#x",
+    "expect": "deny",
+    "note": "Punktsegment vor Fragment: Browser öffnet github.com/spacy-cloud/"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/x/..?a=b",
+    "expect": "allow",
+    "note": "Punktsegment vor Query bleibt im Repo"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/%252e%252e/%252e%252e/evil",
+    "expect": "allow",
+    "note": "doppelt kodiert, bleibt wörtlich im Repo (GitHub 404)"
   }
 ]
