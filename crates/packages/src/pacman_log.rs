@@ -298,10 +298,10 @@ pub fn read_tail(path: &Path, max_bytes: u64) -> std::io::Result<String> {
 pub fn read_from(path: &Path, offset: u64) -> std::io::Result<(String, u64)> {
     let mut file = std::fs::File::open(path)?;
     let len = file.metadata()?.len();
-    if len < offset {
-        // Log was rotated or truncated.
-        return Ok((String::new(), len));
-    }
+    // Shorter than the offset: the log was rotated (logrotate) or truncated. Everything in the
+    // new file was written after the offset was taken, so it is read from the start; otherwise
+    // a transaction right after a rotation would be missed.
+    let offset = if len < offset { 0 } else { offset };
     file.seek(SeekFrom::Start(offset))?;
     let mut buf = Vec::new();
     file.take(MAX_READ_BYTES).read_to_end(&mut buf)?;
@@ -420,8 +420,10 @@ mod tests {
         let (text, off2) = read_from(&path, off).unwrap();
         assert_eq!(text, "");
         assert_eq!(off2, 12);
-        let (_, rotated) = read_from(&path, 1000).unwrap();
-        assert_eq!(rotated, 19);
+        // Rotated: the new, shorter file is read from the start.
+        let (text, rotated) = read_from(&path, 1000).unwrap();
+        assert_eq!(text, "line1\nline2\n");
+        assert_eq!(rotated, 12);
     }
 
     #[test]

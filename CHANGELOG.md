@@ -36,6 +36,10 @@ Alle nennenswerten Änderungen dieses Projekts. Format angelehnt an
 - Der Cache-Hinweis richtet sich nach dem, was `paccache -r` tatsächlich freigeben würde (alle
   außer den drei neuesten Versionen je Paket, Versionsvergleich wie `vercmp`), nicht mehr nach
   der Gesamtgröße. Vorher blieb er auch nach dem Aufräumen stehen.
+- Helper und Oberfläche lesen das pacman-Log aus `LogFile` in `pacman.conf`, der geplante
+  Preflight wartet auf die Sperre unter `DBPath`. Vorher galten fest `/var/log/pacman.log` und
+  `/var/lib/pacman/db.lck`; bei abweichender Konfiguration erschien ein erfolgreicher Vorgang als
+  „fehlgeschlagen, nichts geändert“. Nach einer Log-Rotation wird die neue Datei von vorn gelesen.
 
 ### Sicherheit
 - Jede schreibende Helper-Methode prüft den Bus-Absender per Polkit, auch das Abbrechen (eigene
