@@ -342,3 +342,7 @@ mod tests {
         assert!(has_synced_db(dir.path()));
     }
 }
+
+#[cfg(test)]
+#[path = "check_qa_tests.rs"]
+mod qa_tests;
