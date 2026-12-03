@@ -37,8 +37,9 @@ Alle nennenswerten Änderungen dieses Projekts. Format angelehnt an
   außer den drei neuesten Versionen je Paket, Versionsvergleich wie `vercmp`), nicht mehr nach
   der Gesamtgröße. Vorher blieb er auch nach dem Aufräumen stehen.
 - Die Hyprland-Ansicht aktualisiert sich weiter, wenn ein Fenstertitel kein gültiges UTF-8 ist
-  oder Hyprland neu startet: Der Ereignisstrom liest verlustbehaftet, überspringt überlange
-  Zeilen und verbindet sich mit wachsender Pause (bis 30 s) neu. Vorher endete er stumm.
+  oder die Ereignisverbindung abreißt: Der Ereignisstrom liest verlustbehaftet, überspringt
+  überlange Zeilen und verbindet sich mit wachsender Pause (bis 30 s) neu. Vorher endete er
+  stumm. Der Ereignis-Socket muss wie der Befehls-Socket dem eigenen Benutzer gehören.
 
 ### Sicherheit
 - Jede schreibende Helper-Methode prüft den Bus-Absender per Polkit, auch das Abbrechen (eigene

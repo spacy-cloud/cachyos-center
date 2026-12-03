@@ -239,11 +239,10 @@ fn qa_stale_socket_file_without_listener_backs_off() {
     );
 }
 
-/// Befund: Eine Gegenstelle, die annimmt und sofort schließt, setzt die Pause jedes Mal auf
-/// 0,5 s zurück. Es gibt keinen Busy-Loop, aber auch kein Wachstum der Pause; jeder Zyklus
-/// meldet `Reconnected` (in der App: ein Neuladen der Hyprland-Ansicht je Zyklus).
+/// Nach der Nachprüfung: Eine Gegenstelle, die annimmt und sofort schließt, setzt die Pause
+/// nicht mehr zurück (erst ein empfangenes Ereignis tut das); die Pause wächst.
 #[test]
-fn qa_accept_and_close_peer_reconnects_at_a_fixed_rate() {
+fn qa_accept_and_close_peer_backs_off() {
     let hypr = FakeHypr::new();
     let listener = UnixListener::bind(hypr.event_path()).unwrap();
     let stop = Arc::new(AtomicBool::new(false));
@@ -262,28 +261,23 @@ fn qa_accept_and_close_peer_reconnects_at_a_fixed_rate() {
     stop.store(true, Ordering::Relaxed);
     server.join().unwrap();
     eprintln!("accept+close: {disconnected} Disconnected, {reconnected} Reconnected in 4 s");
-    // Kein Busy-Loop ...
-    assert!(disconnected <= 10, "{disconnected}");
-    // ... aber die Pause wächst nicht (bei wachsender Pause wären es höchstens 3).
-    assert!(reconnected >= 6, "{reconnected}");
+    // Wachsende Pause 0,5 + 1 + 2 + 4 s: höchstens 4 Zyklen bis zum Abbruch (vorher etwa 8).
+    assert!(disconnected <= 4, "{disconnected}");
+    assert!(reconnected <= 4, "{reconnected}");
 }
 
-/// Befund (Sicherheit, gering): `.socket2.sock` wird weder bei `discover` noch beim Neuverbinden
-/// mit `is_own_socket` geprüft; ein Symlink auf einen fremden Socket wird angenommen.
+/// Nach der Nachprüfung: `.socket2.sock` wird wie der Befehls-Socket mit `is_own_socket`
+/// geprüft; ein Symlink wird abgelehnt.
 #[test]
-fn qa_symlinked_event_socket_is_followed() {
+fn qa_symlinked_event_socket_is_rejected() {
     let hypr = FakeHypr::new();
     let elsewhere = tempfile::tempdir().unwrap();
     let foreign = elsewhere.path().join("foreign.sock");
     let listener = UnixListener::bind(&foreign).unwrap();
     std::os::unix::fs::symlink(&foreign, hypr.event_path()).unwrap();
-    let server = thread::spawn(move || {
-        let (mut conn, _) = listener.accept().unwrap();
-        conn.write_all(b"workspace>>untergeschoben\n").unwrap();
-    });
-    let lines: Vec<String> = hypr.ipc.events().unwrap().collect();
-    server.join().unwrap();
-    assert_eq!(lines, vec!["workspace>>untergeschoben"]);
+    let err = hypr.ipc.events().err().expect("symlink must be rejected");
+    assert_eq!(err.kind(), std::io::ErrorKind::PermissionDenied);
+    drop(listener);
 }
 
 /// Die Schleife endet sofort, wenn der Aufrufer bei `Disconnected` abbricht, auch wenn der
@@ -301,7 +295,6 @@ fn qa_break_on_disconnected_returns_immediately() {
 /// Hyprland weg ist, endet der Thread nie, weil bei `Disconnected` nichts gesendet wird.
 /// Erwartet wäre ein Ende spätestens nach einer Pause.
 #[test]
-#[ignore = "Befund: Thread aus background.rs endet nicht, solange Hyprland weg ist"]
 fn qa_background_callback_ends_when_receiver_is_gone_while_hyprland_is_away() {
     let hypr = FakeHypr::new();
     let ipc = hypr.ipc.clone();
@@ -312,8 +305,8 @@ fn qa_background_callback_ends_when_receiver_is_gone_while_hyprland_is_away() {
         ipc.follow_events(Duration::from_secs(30), |event| {
             let changed = match event {
                 HyprEvent::Line(line) => is_relevant_event(&line),
-                HyprEvent::Reconnected => true,
-                HyprEvent::Disconnected => false,
+                // Wie background.rs nach der Nachprüfung: auch ein Verbindungsende meldet.
+                HyprEvent::Reconnected | HyprEvent::Disconnected => true,
             };
             if changed && tx.send(()).is_err() {
                 return ControlFlow::Break(());

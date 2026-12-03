@@ -109,6 +109,13 @@ impl HyprIpc {
     /// UTF-8 must not end the stream. Overlong lines are skipped. The iterator ends when the
     /// connection ends (Hyprland restarted or the socket was closed).
     pub fn events(&self) -> std::io::Result<impl Iterator<Item = String>> {
+        // Same check as for the request socket: only a socket of the own user, no symlink.
+        if !is_own_socket(&self.event_socket()) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                "the Hyprland event socket is missing or not owned by this user",
+            ));
+        }
         let stream = UnixStream::connect(self.event_socket())?;
         Ok(EventLines {
             reader: BufReader::new(stream),
@@ -118,6 +125,10 @@ impl HyprIpc {
 
     /// Follows the event socket and reconnects after the connection ended or failed, with a
     /// growing pause (up to `max_pause`). `on_event` decides whether to go on.
+    ///
+    /// This covers a dropped connection of the running Hyprland instance. A restarted
+    /// Hyprland has a new instance signature (and the app, a Wayland client, ends with the old
+    /// compositor anyway); it is not searched for.
     pub fn follow_events(
         &self,
         max_pause: Duration,
@@ -127,13 +138,15 @@ impl HyprIpc {
         let mut connected_before = false;
         loop {
             if let Ok(events) = self.events() {
-                pause = Duration::from_millis(500);
                 // After a reconnect the state may have changed in between.
                 if connected_before && on_event(HyprEvent::Reconnected).is_break() {
                     return;
                 }
                 connected_before = true;
                 for line in events {
+                    // Only a connection that delivers events counts as healthy; one that is
+                    // accepted and closed right away keeps the growing pause.
+                    pause = Duration::from_millis(500);
                     if on_event(HyprEvent::Line(line)).is_break() {
                         return;
                     }

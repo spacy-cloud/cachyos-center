@@ -93,15 +93,15 @@ fn spawn_hyprland_events(app: AppHandle) {
     std::thread::spawn(move || {
         use cachyos_center_system::hyprland::{HyprEvent, is_relevant_event};
         use std::ops::ControlFlow;
-        // Reconnects after a restart of Hyprland; pauses grow up to 30 s while it is gone.
+        // Reconnects when the event connection drops; pauses grow up to 30 s while the
+        // socket is unreachable. A disconnect also refreshes the view (it shows the state).
         ipc.follow_events(Duration::from_secs(30), |event| {
             let changed = match event {
                 HyprEvent::Line(line) => is_relevant_event(&line),
-                HyprEvent::Reconnected => true,
-                HyprEvent::Disconnected => false,
+                HyprEvent::Reconnected | HyprEvent::Disconnected => true,
             };
             if changed && tx.send(()).is_err() {
-                // The window is gone.
+                // The window is gone; this also ends the thread while Hyprland is away.
                 return ControlFlow::Break(());
             }
             ControlFlow::Continue(())
