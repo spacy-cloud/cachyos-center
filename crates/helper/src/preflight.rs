@@ -95,6 +95,22 @@ impl Run<'_> {
     }
 }
 
+/// Opens and locks the preflight lock file (exclusive, waits for a short check of the daemon).
+pub fn hold_preflight_lock(path: &Path) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let file = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .mode(0o644)
+        .open(path)?;
+    file.lock()?;
+    Ok(file)
+}
+
 /// Runs the scheduled task once. Returns the process exit code.
 pub async fn run(config: &HelperConfig) -> i32 {
     let policy = match read_policy(&config.policy_file()) {
@@ -108,6 +124,15 @@ pub async fn run(config: &HelperConfig) -> i32 {
         tracing::info!("automatic updates are off; nothing to do");
         return 0;
     }
+    // Held until the end of the run: the daemon's recovery leaves operations of a running
+    // preflight alone instead of marking them as failed.
+    let _running = match hold_preflight_lock(&config.preflight_lock_file()) {
+        Ok(file) => file,
+        Err(e) => {
+            tracing::error!("cannot take the preflight lock: {e}");
+            return 1;
+        }
+    };
     let kind = if policy.policy == AutoUpdatePolicy::NotifyOnly {
         OperationKind::UpdateCheck
     } else {

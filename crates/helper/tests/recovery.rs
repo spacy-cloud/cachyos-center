@@ -118,3 +118,55 @@ fn interruption_before_commit_changed_nothing() {
     assert!(op.summary.contains("no package was changed"));
     assert_eq!(engine.current().map(|o| o.id), Some(ID.to_string()));
 }
+
+fn interrupted_preflight(root: &std::path::Path, id: &str) {
+    let journal = Journal::new(HelperConfig::development(root.to_path_buf()).journal_dir());
+    let mut op = Operation::new(
+        id.into(),
+        OperationKind::AutoUpdatePrepare,
+        OperationOrigin::Timer,
+        100,
+    );
+    op.transition(OperationState::Checking, 100).unwrap();
+    journal.save(&op).unwrap();
+}
+
+#[test]
+fn a_running_preflight_is_left_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    interrupted_preflight(dir.path(), ID);
+    let config = HelperConfig::development(dir.path().to_path_buf());
+    // The scheduled preflight holds its lock while it runs (own process in production).
+    let _running =
+        cachyos_center_helper::preflight::hold_preflight_lock(&config.preflight_lock_file())
+            .unwrap();
+    let engine = engine(dir.path());
+    engine.recover();
+    let op = engine.status(ID).unwrap();
+    assert_eq!(op.state, OperationState::Checking, "{op:?}");
+    // Shown as the latest operation, unchanged.
+    assert_eq!(
+        engine.current().map(|o| (o.id, o.state)),
+        Some((ID.to_string(), OperationState::Checking))
+    );
+}
+
+#[test]
+fn an_interrupted_preflight_is_marked_as_failed() {
+    let dir = tempfile::tempdir().unwrap();
+    interrupted_preflight(dir.path(), ID);
+    let config = HelperConfig::development(dir.path().to_path_buf());
+    // A lock file left behind by an earlier run is not a running preflight.
+    drop(
+        cachyos_center_helper::preflight::hold_preflight_lock(&config.preflight_lock_file())
+            .unwrap(),
+    );
+    let engine = engine(dir.path());
+    engine.recover();
+    let op = engine.status(ID).unwrap();
+    assert_eq!(op.state, OperationState::Failed, "{op:?}");
+    assert!(
+        op.summary.contains("scheduled run was interrupted"),
+        "{op:?}"
+    );
+}

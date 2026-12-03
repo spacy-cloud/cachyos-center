@@ -938,6 +938,8 @@ enum Decision {
     Challenge,
     /// Like polkitd while an agent dialog is open: answers only when cancelled.
     Hang,
+    /// Authorizes once the test opens the gate (a slow password entry).
+    AllowAfterGate,
 }
 
 #[derive(Debug, Clone)]
@@ -968,6 +970,7 @@ enum PolkitError {
 struct FakeAuthority {
     state: Arc<Mutex<AuthorityState>>,
     release: Arc<tokio::sync::Notify>,
+    gate: Arc<tokio::sync::Notify>,
 }
 
 #[zbus::interface(name = "org.freedesktop.PolicyKit1.Authority")]
@@ -1009,6 +1012,10 @@ impl FakeAuthority {
             Decision::Allow => Ok(result(true, false)),
             Decision::Deny => Ok(result(false, false)),
             Decision::Challenge => Ok(result(false, true)),
+            Decision::AllowAfterGate => {
+                let _ = tokio::time::timeout(Duration::from_secs(60), self.gate.notified()).await;
+                Ok(result(true, false))
+            }
             Decision::Hang => {
                 let _ =
                     tokio::time::timeout(Duration::from_secs(60), self.release.notified()).await;
@@ -1031,15 +1038,18 @@ impl FakeAuthority {
 
 struct Authority {
     state: Arc<Mutex<AuthorityState>>,
+    gate: Arc<tokio::sync::Notify>,
     _conn: zbus::Connection,
 }
 
 impl Authority {
     async fn start(bus: &Bus) -> Self {
         let state = Arc::new(Mutex::new(AuthorityState::default()));
+        let gate = Arc::new(tokio::sync::Notify::new());
         let fake = FakeAuthority {
             state: state.clone(),
             release: Arc::new(tokio::sync::Notify::new()),
+            gate: gate.clone(),
         };
         let conn = zbus::connection::Builder::address(bus.address.as_str())
             .expect("address")
@@ -1050,7 +1060,16 @@ impl Authority {
             .build()
             .await
             .expect("authority connection");
-        Self { state, _conn: conn }
+        Self {
+            state,
+            gate,
+            _conn: conn,
+        }
+    }
+
+    /// Lets one `AllowAfterGate` check answer.
+    fn open_gate(&self) {
+        self.gate.notify_one();
     }
 
     fn decide(&self, action: &str, decision: Decision) {
@@ -1255,4 +1274,49 @@ async fn cancel_is_checked_by_polkit_and_withdraws_the_dialog() {
     assert_eq!(op.state, OperationState::CancelledBeforeCommit, "{op:?}");
     assert!(authority.cancelled().contains(&id));
     assert_eq!(sb.installed("ccfix-a").as_deref(), Some("1.0-1"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cancel_authorized_after_the_commit_started_is_refused() {
+    if !requirements_met() {
+        return;
+    }
+    let sb = Sandbox::with_upgrade_available();
+    let plan = upgrade_plan(&sb);
+    // A foreign lock keeps the upgrade in the preparation phase until the test removes it.
+    let lock = sb.path("db/db.lck");
+    std::fs::write(&lock, "").expect("create lock");
+    let bus = Bus::start();
+    let authority = Authority::start(&bus).await;
+    let helper = Helper::start(&bus, &sb, &["--polkit"]);
+    let client = Client::connect(&bus).await;
+    let canceller = Client::connect(&bus).await;
+
+    let id = client.upgrade(&plan.digest).await.expect("start");
+    client.wait_state(&id, OperationState::Preparing).await;
+
+    // The cancel request is checked while the operation may still be cancelled, but the
+    // password entry takes until after the commit has started.
+    authority.decide(actions::CANCEL, Decision::AllowAfterGate);
+    let cancel_id = id.clone();
+    let cancel = tokio::spawn(async move { canceller.cancel(&cancel_id).await });
+    authority.wait_for_call(actions::CANCEL).await;
+    std::fs::remove_file(&lock).expect("remove lock");
+    let op = client.wait_terminal(&id, &helper).await;
+    assert_eq!(
+        op.state,
+        OperationState::Succeeded,
+        "{op:?}\n{}",
+        helper.stderr()
+    );
+    authority.open_gate();
+
+    // Without the second check under the lock the call reported success although the
+    // packages were installed.
+    let err = cancel
+        .await
+        .expect("cancel task")
+        .expect_err("cancel after the commit must be refused");
+    assert_eq!(err.code, ErrorCode::InvalidInput, "{err:?}");
+    assert_eq!(sb.installed("ccfix-a").as_deref(), Some("1.1-1"));
 }

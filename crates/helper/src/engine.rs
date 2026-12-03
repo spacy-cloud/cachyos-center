@@ -214,6 +214,29 @@ impl Engine {
             .map(|a| a.cancel.clone())
     }
 
+    /// Enters the commit phase. The cancel flag is checked under the same lock that
+    /// [`Engine::cancel`] uses to set it, so a cancellation either stops the operation here or
+    /// is rejected because the commit has started; it can no longer report success and be
+    /// ignored.
+    fn enter_commit(&self, id: &str) -> Result<(), Stop> {
+        let mut guard = lock(&self.active);
+        let active = guard
+            .as_mut()
+            .filter(|a| a.op.id == id)
+            .ok_or_else(|| Stop::Error(AppError::internal("operation is not active")))?;
+        if active.cancel.is_cancelled() {
+            return Err(Stop::Cancelled);
+        }
+        active
+            .op
+            .transition(OperationState::Installing, now())
+            .map_err(Stop::Error)?;
+        if let Err(e) = self.journal.save(&active.op) {
+            tracing::error!("cannot write journal: {e}");
+        }
+        Ok(())
+    }
+
     fn check_cancel(&self, id: &str) -> Result<(), Stop> {
         if self.cancel_flag(id).is_some_and(|c| c.is_cancelled()) {
             Err(Stop::Cancelled)
@@ -380,7 +403,22 @@ impl Engine {
             self.config.auth_timeout,
         )
         .await?;
-        flag.cancel();
+        // The authorization may have taken a while: decide again under the lock that
+        // `enter_commit` holds while it checks the flag and starts the commit.
+        let state = {
+            let guard = lock(&self.active);
+            let active = guard
+                .as_ref()
+                .filter(|a| a.op.id == id)
+                .ok_or_else(|| AppError::invalid("the operation has already finished"))?;
+            if !active.op.state.can_cancel() {
+                return Err(AppError::invalid(
+                    "the operation can no longer be cancelled (commit phase or finished)",
+                ));
+            }
+            flag.cancel();
+            active.op.state
+        };
         if state == OperationState::AwaitingAuthorization
             && let Some(conn) = self.bus.get()
         {
@@ -596,7 +634,7 @@ impl Engine {
         recovery.pacman_log_offset = Some(offset);
         recovery.unit = Some(unit);
         let _ = self.journal.save_recovery(id, &recovery);
-        self.transition(id, OperationState::Installing)?;
+        self.enter_commit(id)?;
         self.with_op(id, |op| {
             op.summary = "installing; interrupting may be dangerous".into();
             op.progress.step = Some(OperationStep::ApplyingChanges);
@@ -817,9 +855,26 @@ impl Engine {
     // ---- recovery --------------------------------------------------------------
 
     /// Reconstructs operations that were active when the helper stopped.
+    /// Whether a scheduled preflight is running right now (it holds its lock file).
+    fn preflight_running(&self) -> bool {
+        let Ok(file) = std::fs::File::open(self.config.preflight_lock_file()) else {
+            return false;
+        };
+        matches!(
+            file.try_lock_shared(),
+            Err(std::fs::TryLockError::WouldBlock)
+        )
+    }
+
     pub fn recover(self: &Arc<Self>) {
+        let preflight_running = self.preflight_running();
         for op in self.journal.list() {
             if op.state.is_terminal() {
+                continue;
+            }
+            // The scheduled preflight runs in its own process and writes to the same journal;
+            // while it runs, its operation is not interrupted and belongs to that process.
+            if op.origin == OperationOrigin::Timer && preflight_running {
                 continue;
             }
             let recovery = self.journal.load_recovery(&op.id);
@@ -856,14 +911,13 @@ impl Engine {
                     }
                 });
             } else {
+                let message = if op.origin == OperationOrigin::Timer {
+                    "the scheduled run was interrupted before the commit; no package was changed"
+                } else {
+                    "the helper was restarted before the commit; no package was changed"
+                };
                 self.with_op(&op.id, |o| {
-                    let _ = o.fail(
-                        AppError::new(
-                            ErrorCode::Unavailable,
-                            "the helper was restarted before the commit; no package was changed",
-                        ),
-                        now(),
-                    );
+                    let _ = o.fail(AppError::new(ErrorCode::Unavailable, message), now());
                 });
             }
         }

@@ -99,9 +99,10 @@ soweit sie nicht durch einen neueren Push abgebrochen wurden; gitleaks fand kein
 | Polkit-Codepfad: Subjekt `system-bus-name` des tatsächlichen Aufrufers, eigene Action-ID je Methode, `AllowUserInteraction` | `sandbox.rs`: `polkit_checks_the_bus_sender_for_every_action` (Test-Authority auf dem privaten Bus) | bestanden |
 | Polkit-Ablehnung, Challenge ohne Agent und Zeitüberschreitung ändern nichts; der Dialog wird zurückgezogen | `sandbox.rs`: `polkit_denial_challenge_and_timeout_change_nothing` | bestanden |
 | Abbrechen nur nach Polkit-Prüfung, offener Dialog wird zurückgezogen | `sandbox.rs`: `cancel_is_checked_by_polkit_and_withdraws_the_dialog` | bestanden |
+| Abbruch, dessen Freigabe erst nach dem Commit-Beginn kommt, wird abgelehnt (keine Erfolgsmeldung bei installierten Paketen) | `sandbox.rs`: `cancel_authorized_after_the_commit_started_is_refused` (per Gegenprobe ohne Fix rot) | bestanden |
 | Ungültige Eingaben (Optionen als Paketname, falsches Repository, falscher Digest) | `sandbox.rs`: `invalid_input_is_rejected_synchronously`; Unit-Tests in `core::validate` | bestanden |
 | Feste pacman-Argumente, nie `--overwrite`/`--nodeps`/`-dd` | `runner.rs`: `fixed_argument_vectors`, `never_dangerous_flags` | bestanden |
-| Wiederherstellung nach Helper-Absturz aus Journal und `pacman.log` | `recovery.rs` (3 Tests) | bestanden |
+| Wiederherstellung nach Helper-Absturz aus Journal und `pacman.log`; ein laufender Preflight bleibt unangetastet | `recovery.rs` (5 Tests) | bestanden |
 | Nie „0 Updates“ ohne frische Prüfung; fehlgeschlagener Vorgang macht den Stand veraltet | `system_readonly.rs`: `never_checked_is_not_zero_updates`; `core_readonly.rs`: `failed_transaction_after_check_makes_status_stale` | bestanden |
 | Pläne ohne Lock, produktive Sync-Datenbank unverändert | `system_readonly.rs`: `plans_are_computed_without_taking_the_lock`, `isolated_update_check` | bestanden |
 | Automatikmodus gesperrt, Vorabprüfungen vor Netzwerkzugriff; begrenztes Warten auf einen fremden Paketmanager ohne Lock-Löschen | `preflight.rs` (Integration und `waits_for_a_foreign_lock_and_never_removes_it`), `updaters.rs`: `blockers`, `experimental_switch` | bestanden |
