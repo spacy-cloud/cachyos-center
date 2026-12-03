@@ -93,7 +93,7 @@ fn mask_home_dirs(input: &str) -> String {
     out
 }
 
-/// Masks e-mail addresses, MAC addresses, IPv4 addresses and secret-looking tokens.
+/// Masks e-mail addresses, MAC addresses, IPv4/IPv6 addresses and secret-looking tokens.
 fn mask_tokens(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
     for token in split_keep_whitespace(input) {
@@ -107,6 +107,11 @@ fn mask_tokens(input: &str) -> String {
                 ',' | ';' | '(' | ')' | '"' | '\'' | '<' | '>' | '[' | ']'
             )
         });
+        // IPv6 with brackets and port: replace only the address, keep `[` `]:443`.
+        if let Some(ip) = ipv6_part(trimmed) {
+            out.push_str(&token.replacen(ip, "<ip>", 1));
+            continue;
+        }
         let masked = if is_email(trimmed) {
             Some("<email>")
         } else if is_mac(trimmed) {
@@ -185,6 +190,17 @@ fn is_ipv4(s: &str) -> bool {
         && !s.starts_with("0.")
 }
 
+/// The IPv6 address in a token, including zone (`%wlan0`) and prefix (`/64`), without
+/// brackets and port (`[fe80::1]:443`). At least two colons and a successful parse, so
+/// times (`12:34:56`), MAC addresses and Rust paths (`std::io`) are not taken for addresses.
+fn ipv6_part(token: &str) -> Option<&str> {
+    let s = token.strip_prefix('[').unwrap_or(token);
+    let s = s.split_once(']').map_or(s, |(ip, _)| ip);
+    let addr = s.split_once('/').map_or(s, |(ip, _)| ip);
+    let addr = addr.split_once('%').map_or(addr, |(ip, _)| ip);
+    (addr.matches(':').count() >= 2 && addr.parse::<std::net::Ipv6Addr>().is_ok()).then_some(s)
+}
+
 fn is_secret(s: &str) -> bool {
     const PREFIXES: [&str; 7] = [
         "ghp_",
@@ -244,6 +260,23 @@ mod tests {
             &SanitizeContext::default(),
         );
         assert_eq!(s, "from <ip>, mac <mac> mail <email> token <secret>");
+    }
+
+    #[test]
+    fn masks_ipv6_addresses() {
+        let c = SanitizeContext::default();
+        assert_eq!(
+            sanitize(
+                "mirror 2001:db8::42 failed, [fe80::1%wlan0]:443 and 2001:db8:0:0:0:0:0:1/64",
+                &c
+            ),
+            "mirror <ip> failed, [<ip>]:443 and <ip>"
+        );
+        // Not addresses: times, MAC addresses, Rust paths, package epochs.
+        assert_eq!(
+            sanitize("at 12:34:56 std::io::Error mesa 1:25.2.4-1", &c),
+            "at 12:34:56 std::io::Error mesa 1:25.2.4-1"
+        );
     }
 
     #[test]
