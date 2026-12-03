@@ -135,8 +135,8 @@ impl HyprIpc {
         mut on_event: impl FnMut(HyprEvent) -> std::ops::ControlFlow<()>,
     ) {
         let mut pause = Duration::from_millis(500);
-        // Set after a connection or a failed attempt: the next successful connection may have
-        // missed changes and reports `Reconnected`.
+        // Set after every connection or failed attempt: the next successful connection may
+        // have missed changes and reports `Reconnected`.
         let mut connected_before = false;
         loop {
             if let Ok(events) = self.events() {
@@ -144,7 +144,6 @@ impl HyprIpc {
                 if connected_before && on_event(HyprEvent::Reconnected).is_break() {
                     return;
                 }
-                connected_before = true;
                 for line in events {
                     // Only a connection that delivers events counts as healthy; one that is
                     // accepted and closed right away keeps the growing pause.
