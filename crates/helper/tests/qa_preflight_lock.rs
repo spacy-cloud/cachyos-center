@@ -121,7 +121,6 @@ fn qa_lock_is_not_inherited_by_children() {
 /// the recovery of timer operations and blocks the next preflight without a
 /// time limit.
 #[test]
-#[ignore = "QA-Befund: preflight.lock ist 0644, jeder lokale Nutzer kann die Sperre halten"]
 fn qa_lock_file_is_not_readable_by_others() {
     let dir = tempfile::tempdir().unwrap();
     let path = config(dir.path()).preflight_lock_file();
@@ -130,9 +129,9 @@ fn qa_lock_file_is_not_readable_by_others() {
     assert_eq!(mode & 0o077, 0, "mode {mode:o}");
 }
 
-/// Evidence for the finding above (passes on the reviewed state): a read-only
-/// handle is enough to fake a running preflight; the interrupted operation
-/// stays "Checking" after the recovery.
+/// Evidence for the finding above: a read-only handle is enough to fake a running
+/// preflight. Since the file is 0600 (root in production) only its owner can do that;
+/// this test runs as the owner and still shows the mechanism.
 #[test]
 fn qa_a_read_only_handle_fakes_a_running_preflight() {
     let dir = tempfile::tempdir().unwrap();
@@ -153,7 +152,6 @@ fn qa_a_read_only_handle_fakes_a_running_preflight() {
 
 /// The preflight must not wait without limit for the lock.
 #[test]
-#[ignore = "QA-Befund: hold_preflight_lock wartet unbegrenzt (TimeoutStartSec=2h)"]
 fn qa_preflight_lock_wait_is_bounded() {
     let dir = tempfile::tempdir().unwrap();
     let path = config(dir.path()).preflight_lock_file();
@@ -175,7 +173,6 @@ fn qa_preflight_lock_wait_is_bounded() {
 
 /// The lock file must not follow a symlink planted in the state directory.
 #[test]
-#[ignore = "QA-Befund: hold_preflight_lock folgt Symlinks (kein O_NOFOLLOW)"]
 fn qa_preflight_lock_does_not_follow_symlinks() {
     let dir = tempfile::tempdir().unwrap();
     let path = config(dir.path()).preflight_lock_file();

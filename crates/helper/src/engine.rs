@@ -854,20 +854,24 @@ impl Engine {
 
     // ---- recovery --------------------------------------------------------------
 
-    /// Reconstructs operations that were active when the helper stopped.
-    /// Whether a scheduled preflight is running right now (it holds its lock file).
-    fn preflight_running(&self) -> bool {
-        let Ok(file) = std::fs::File::open(self.config.preflight_lock_file()) else {
-            return false;
+    /// Whether a scheduled preflight is running right now (it holds its lock file
+    /// exclusively). Otherwise the returned file holds the lock shared, so that no preflight
+    /// can start (and write to the journal) while the recovery runs.
+    fn preflight_state(&self) -> (bool, Option<std::fs::File>) {
+        let Ok(file) = crate::preflight::open_preflight_lock(&self.config.preflight_lock_file())
+        else {
+            return (false, None);
         };
-        matches!(
-            file.try_lock_shared(),
-            Err(std::fs::TryLockError::WouldBlock)
-        )
+        match file.try_lock_shared() {
+            Ok(()) => (false, Some(file)),
+            Err(std::fs::TryLockError::WouldBlock) => (true, None),
+            Err(std::fs::TryLockError::Error(_)) => (false, None),
+        }
     }
 
+    /// Reconstructs operations that were active when the helper stopped.
     pub fn recover(self: &Arc<Self>) {
-        let preflight_running = self.preflight_running();
+        let (preflight_running, _no_preflight_meanwhile) = self.preflight_state();
         for op in self.journal.list() {
             if op.state.is_terminal() {
                 continue;
