@@ -260,10 +260,14 @@ fn qa_accept_and_close_peer_backs_off() {
         count_disconnects(&hypr.ipc, Duration::from_secs(30), Duration::from_secs(4));
     stop.store(true, Ordering::Relaxed);
     server.join().unwrap();
-    eprintln!("accept+close: {disconnected} Disconnected, {reconnected} Reconnected in 4 s");
+    eprintln!(
+        "accept+close: {disconnected} Disconnected, {reconnected} Reconnected bis zum Abbruch nach 4 s"
+    );
     // Wachsende Pause 0,5 + 1 + 2 + 4 s: höchstens 4 Zyklen bis zum Abbruch (vorher etwa 8).
     assert!(disconnected <= 4, "{disconnected}");
     assert!(reconnected <= 4, "{reconnected}");
+    // ... und das Neuverbinden hört nicht auf.
+    assert!(reconnected >= 2, "{reconnected}");
 }
 
 /// Nach der Nachprüfung: `.socket2.sock` wird wie der Befehls-Socket mit `is_own_socket`
@@ -292,8 +296,7 @@ fn qa_break_on_disconnected_returns_immediately() {
 }
 
 /// Nachbildung des Callbacks aus `background.rs`: Ist das Fenster (der Empfänger) weg, während
-/// Hyprland weg ist, endet der Thread nie, weil bei `Disconnected` nichts gesendet wird.
-/// Erwartet wäre ein Ende spätestens nach einer Pause.
+/// Hyprland weg ist, endet der Thread beim nächsten `Disconnected` (das Senden scheitert).
 #[test]
 fn qa_background_callback_ends_when_receiver_is_gone_while_hyprland_is_away() {
     let hypr = FakeHypr::new();

@@ -107,7 +107,7 @@ impl HyprIpc {
     ///
     /// Lines are decoded lossily: window titles are arbitrary bytes, and one title that is not
     /// UTF-8 must not end the stream. Overlong lines are skipped. The iterator ends when the
-    /// connection ends (Hyprland restarted or the socket was closed).
+    /// connection ends (the socket was closed).
     pub fn events(&self) -> std::io::Result<impl Iterator<Item = String>> {
         // Same check as for the request socket: only a socket of the own user, no symlink.
         if !is_own_socket(&self.event_socket()) {
@@ -135,6 +135,8 @@ impl HyprIpc {
         mut on_event: impl FnMut(HyprEvent) -> std::ops::ControlFlow<()>,
     ) {
         let mut pause = Duration::from_millis(500);
+        // Set after a connection or a failed attempt: the next successful connection may have
+        // missed changes and reports `Reconnected`.
         let mut connected_before = false;
         loop {
             if let Ok(events) = self.events() {
@@ -152,6 +154,7 @@ impl HyprIpc {
                     }
                 }
             }
+            connected_before = true;
             if on_event(HyprEvent::Disconnected).is_break() {
                 return;
             }
