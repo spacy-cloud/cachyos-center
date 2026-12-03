@@ -287,7 +287,6 @@ fn qa2_preflight_starting_during_recovery_waits_and_is_not_marked_failed() {
 /// O_WRONLY and fchmod; before, a read-only open was enough). Not reachable for
 /// root in production, but in development mode or on a read-only/immutable file.
 #[test]
-#[ignore = "QA-Befund: preflight_state() wertet einen Öffnungsfehler als 'läuft nicht'"]
 fn qa2_daemon_without_write_access_leaves_a_running_preflight_alone() {
     if cachyos_center_helper::config::is_root() {
         return;
