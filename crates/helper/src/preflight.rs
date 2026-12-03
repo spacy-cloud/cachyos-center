@@ -111,10 +111,24 @@ pub fn open_preflight_lock(path: &Path) -> std::io::Result<std::fs::File> {
         .truncate(false)
         .write(true)
         .mode(0o600)
-        .custom_flags(libc::O_NOFOLLOW)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
         .open(path)?;
+    ensure_regular_file(&file)?;
     file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
     Ok(file)
+}
+
+/// The lock must be a regular file: `O_NONBLOCK` keeps a FIFO from blocking the open, this
+/// check refuses it (and devices) afterwards.
+pub fn ensure_regular_file(file: &std::fs::File) -> std::io::Result<()> {
+    if file.metadata()?.is_file() {
+        Ok(())
+    } else {
+        Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "the preflight lock is not a regular file",
+        ))
+    }
 }
 
 /// Opens and locks the preflight lock file exclusively. Waits at most

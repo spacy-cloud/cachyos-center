@@ -865,13 +865,20 @@ impl Engine {
             Ok(file) => file,
             Err(_) => {
                 use std::os::unix::fs::OpenOptionsExt;
-                match std::fs::OpenOptions::new()
+                let read_only = std::fs::OpenOptions::new()
                     .read(true)
-                    .custom_flags(libc::O_NOFOLLOW)
+                    .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
                     .open(&path)
-                {
+                    .and_then(|file| {
+                        crate::preflight::ensure_regular_file(&file)?;
+                        Ok(file)
+                    });
+                match read_only {
                     Ok(file) => file,
-                    Err(_) => return (false, None),
+                    Err(e) => {
+                        tracing::warn!("cannot check the preflight lock {}: {e}", path.display());
+                        return (false, None);
+                    }
                 }
             }
         };

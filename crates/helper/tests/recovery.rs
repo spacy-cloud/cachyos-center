@@ -170,3 +170,29 @@ fn an_interrupted_preflight_is_marked_as_failed() {
         "{op:?}"
     );
 }
+
+#[test]
+fn a_fifo_instead_of_the_preflight_lock_does_not_block_the_recovery() {
+    let dir = tempfile::tempdir().unwrap();
+    interrupted_preflight(dir.path(), ID);
+    let config = HelperConfig::development(dir.path().to_path_buf());
+    let lock = config.preflight_lock_file();
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    let made = std::process::Command::new("mkfifo")
+        .arg(&lock)
+        .status()
+        .unwrap();
+    assert!(made.success());
+    let (done_tx, done_rx) = std::sync::mpsc::channel();
+    let root = dir.path().to_path_buf();
+    std::thread::spawn(move || {
+        let engine = engine(&root);
+        engine.recover();
+        let _ = done_tx.send(engine.status(ID).unwrap().state);
+    });
+    let state = done_rx
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .expect("recover() blocked on the FIFO");
+    // Not a running preflight: the interrupted operation is ended.
+    assert_eq!(state, OperationState::Failed);
+}
