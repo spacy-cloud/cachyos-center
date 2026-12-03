@@ -6,6 +6,7 @@
 //! behind. The resulting database is then evaluated with libalpm.
 
 use std::io::Read;
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -94,27 +95,37 @@ pub fn has_default_route() -> bool {
     v4 || v6
 }
 
+/// Sends `signal` to the process group led by our child (see `process_group(0)` in
+/// [`run_bounded`]), so the grandchildren (`fakeroot`, `pacman -Sy`) get it as well.
 #[allow(unsafe_code)]
-fn send_sigterm(pid: u32) {
+fn signal_group(pid: u32, signal: libc::c_int) {
     let Ok(pid) = libc::pid_t::try_from(pid) else {
         return;
     };
-    // SAFETY: plain signal delivery to our own child process.
+    if pid <= 0 {
+        return;
+    }
+    // SAFETY: plain signal delivery to the process group of our own child.
     unsafe {
-        libc::kill(pid, libc::SIGTERM);
+        libc::kill(-pid, signal);
     }
 }
 
 fn terminate(child: &mut std::process::Child) {
-    // SIGTERM first: checkupdates removes its private db.lck in its trap.
-    send_sigterm(child.id());
+    // SIGTERM first: checkupdates removes its private db.lck in its trap. The whole group,
+    // because bash defers its trap while the foreground pacman runs; killing only bash
+    // would leave pacman running with the lock of the check database.
+    signal_group(child.id(), libc::SIGTERM);
     let deadline = Instant::now() + Duration::from_secs(3);
     while Instant::now() < deadline {
         if matches!(child.try_wait(), Ok(Some(_))) {
+            // The leader is gone; make sure nothing of the group outlives it.
+            signal_group(child.id(), libc::SIGKILL);
             return;
         }
         std::thread::sleep(Duration::from_millis(100));
     }
+    signal_group(child.id(), libc::SIGKILL);
     let _ = child.kill();
     let _ = child.wait();
 }
@@ -136,7 +147,9 @@ fn run_bounded(
     mut command: Command,
     timeout: Duration,
 ) -> Result<(std::process::ExitStatus, String), RunError> {
+    // Own process group, so a timeout can stop the check with all its children.
     let mut child = command
+        .process_group(0)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
@@ -270,6 +283,35 @@ mod tests {
     }
 
     #[test]
+    fn timeout_stops_the_children_too() {
+        let dir = tempfile::tempdir().unwrap();
+        let pid_file = dir.path().join("child.pid");
+        // Like checkupdates: a shell whose child keeps running when only the shell dies.
+        let mut command = Command::new("sh");
+        command
+            .arg("-c")
+            .arg(format!("sleep 60 & echo $! > {}; wait", pid_file.display()));
+        let err = run_bounded(command, Duration::from_millis(500)).unwrap_err();
+        assert!(matches!(err, RunError::TimedOut), "{err:?}");
+        let pid: i32 = std::fs::read_to_string(&pid_file)
+            .unwrap()
+            .trim()
+            .parse()
+            .unwrap();
+        let alive = |pid: i32| {
+            std::fs::read_to_string(format!("/proc/{pid}/stat")).is_ok_and(|stat| {
+                // A zombie waiting for init to reap it counts as gone.
+                !stat.rsplit(") ").next().unwrap_or("").starts_with('Z')
+            })
+        };
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while alive(pid) && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        assert!(!alive(pid), "the grandchild {pid} outlived the timeout");
+    }
+
+    #[test]
     fn state_roundtrip_and_failure_flag() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("state.json");
@@ -300,3 +342,7 @@ mod tests {
         assert!(has_synced_db(dir.path()));
     }
 }
+
+#[cfg(test)]
+#[path = "check_qa_tests.rs"]
+mod qa_tests;

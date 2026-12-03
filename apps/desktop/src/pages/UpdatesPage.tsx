@@ -141,10 +141,16 @@ export function UpdatesPage() {
           {updates.error ? (
             <ErrorPanel error={updates.error} onRetry={() => void status.checkUpdates()} retryBusy={status.checking} focusFallback={CHECK_BUTTON_ID} />
           ) : null}
-          <p className="sc-muted">
-            {updates.attemptedAt !== null ? t('updates.lastAttempt', { time: fmt.relative(updates.attemptedAt, now) }) : null}{' '}
-            {updates.checkedAt !== null ? t('updates.lastSuccess', { time: fmt.dateTime(updates.checkedAt) }) : null}
-          </p>
+          {updates.attemptedAt !== null || updates.checkedAt !== null ? (
+            <p className="sc-muted">
+              {[
+                updates.attemptedAt !== null ? t('updates.lastAttempt', { time: fmt.relative(updates.attemptedAt, now) }) : null,
+                updates.checkedAt !== null ? t('updates.lastSuccess', { time: fmt.dateTime(updates.checkedAt) }) : null,
+              ]
+                .filter((part) => part !== null)
+                .join(' · ')}
+            </p>
+          ) : null}
           {updates.checkedAt !== null ? <Notice tone="warning">{t('updates.failedOld', { time: fmt.dateTime(updates.checkedAt) })}</Notice> : null}
         </>
       ) : null}

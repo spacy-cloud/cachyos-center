@@ -44,7 +44,7 @@ pub fn sanitize(input: &str, ctx: &SanitizeContext) -> String {
     if let Some(host) = ctx.hostname.as_deref().filter(|h| h.len() >= 3) {
         out = replace_word(&out, host, "<host>");
     }
-    out = mask_tokens(&out);
+    out = mask_tokens(&mask_ipv6(&out));
     out
 }
 
@@ -93,7 +93,7 @@ fn mask_home_dirs(input: &str) -> String {
     out
 }
 
-/// Masks e-mail addresses, MAC addresses, IPv4 addresses and secret-looking tokens.
+/// Masks e-mail addresses, MAC addresses, IPv4/IPv6 addresses and secret-looking tokens.
 fn mask_tokens(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
     for token in split_keep_whitespace(input) {
@@ -185,6 +185,105 @@ fn is_ipv4(s: &str) -> bool {
         && !s.starts_with("0.")
 }
 
+fn is_ident(c: char) -> bool {
+    c.is_alphanumeric() || c == '_'
+}
+
+/// Masks IPv6 addresses anywhere in the text: in URLs (`http://[2001:db8::1]:8080/`), after
+/// `=`, before punctuation, IPv4-mapped (`::ffff:192.0.2.1`), with zone (`%wlan0`, `%25eth0`)
+/// and prefix (`/64`). A candidate is a run of hex digits, `:` and `.` with at least two colons
+/// that is not glued to a word (so `std::io` and `::std` stay) and parses as an address, if need
+/// be without trailing `.`/`:`. Times, MAC addresses and package epochs do not parse.
+/// Word-like hex paths such as `dead::beef` are masked too; masking too much is the safe side.
+/// Longest run of hex digits, `:` and `.` that is still checked as an IPv6 address: the longest
+/// textual form (`ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255`) has 45 characters, plus room for
+/// trailing punctuation.
+const MAX_IPV6_RUN: usize = 64;
+
+/// Cheap plausibility check before parsing. `::` followed by letters only (`<T as Add>::add`,
+/// `Type::bed`) is a Rust path, not an address; real addresses written that way (`::1`,
+/// `::ffff:10.0.0.1`) contain a decimal digit.
+fn looks_like_ipv6(candidate: &str) -> bool {
+    candidate.bytes().any(|b| b.is_ascii_hexdigit())
+        && (!candidate.starts_with("::") || candidate.bytes().any(|b| b.is_ascii_digit()))
+}
+
+fn mask_ipv6(input: &str) -> String {
+    let chars: Vec<(usize, char)> = input.char_indices().collect();
+    let in_run = |c: char| c.is_ascii_hexdigit() || c == ':' || c == '.';
+    let mut out = String::with_capacity(input.len());
+    let mut i = 0;
+    let mut copied = 0;
+    while i < chars.len() {
+        let (start, c) = chars[i];
+        let glued = i > 0 && is_ident(chars[i - 1].1);
+        if !in_run(c) || glued {
+            i += 1;
+            continue;
+        }
+        let mut j = i;
+        while j < chars.len() && in_run(chars[j].1) {
+            j += 1;
+        }
+        let run_end = chars.get(j).map_or(input.len(), |(p, _)| *p);
+        let run = &input[start..run_end];
+        // Longest prefix that parses, dropping trailing `.` and `:` (sentence end, "addr: msg").
+        // An address has at most 45 characters; longer runs are skipped without trying every
+        // prefix, which would take quadratic time on long `::::` runs.
+        let mut candidate = run;
+        let mut parsed = false;
+        if run.len() <= MAX_IPV6_RUN {
+            while candidate.matches(':').count() >= 2 {
+                if looks_like_ipv6(candidate) && candidate.parse::<std::net::Ipv6Addr>().is_ok() {
+                    parsed = true;
+                    break;
+                }
+                match candidate.strip_suffix(['.', ':']) {
+                    Some(shorter) => candidate = shorter,
+                    None => break,
+                }
+            }
+        }
+        let mut k = i + candidate.chars().count();
+        if parsed {
+            // Zone (`%wlan0`, `%25eth0` in URLs) and prefix length (`/64`) belong to the address.
+            if chars.get(k).is_some_and(|(_, c)| *c == '%') {
+                let mut z = k + 1;
+                while chars
+                    .get(z)
+                    .is_some_and(|(_, c)| is_ident(*c) || *c == '-' || *c == '.')
+                {
+                    z += 1;
+                }
+                if z > k + 1 {
+                    k = z;
+                }
+            }
+            if chars.get(k).is_some_and(|(_, c)| *c == '/') {
+                let mut z = k + 1;
+                while chars.get(z).is_some_and(|(_, c)| c.is_ascii_digit()) {
+                    z += 1;
+                }
+                if z > k + 1 {
+                    k = z;
+                }
+            }
+            let end = chars.get(k).map_or(input.len(), |(p, _)| *p);
+            let glued_after = chars.get(k).is_some_and(|(_, c)| is_ident(*c));
+            if !glued_after {
+                out.push_str(&input[copied..start]);
+                out.push_str("<ip>");
+                copied = end;
+                i = k;
+                continue;
+            }
+        }
+        i = j.max(i + 1);
+    }
+    out.push_str(&input[copied..]);
+    out
+}
+
 fn is_secret(s: &str) -> bool {
     const PREFIXES: [&str; 7] = [
         "ghp_",
@@ -244,6 +343,23 @@ mod tests {
             &SanitizeContext::default(),
         );
         assert_eq!(s, "from <ip>, mac <mac> mail <email> token <secret>");
+    }
+
+    #[test]
+    fn masks_ipv6_addresses() {
+        let c = SanitizeContext::default();
+        assert_eq!(
+            sanitize(
+                "mirror 2001:db8::42 failed, [fe80::1%wlan0]:443 and 2001:db8:0:0:0:0:0:1/64",
+                &c
+            ),
+            "mirror <ip> failed, [<ip>]:443 and <ip>"
+        );
+        // Not addresses: times, MAC addresses, Rust paths, package epochs.
+        assert_eq!(
+            sanitize("at 12:34:56 std::io::Error mesa 1:25.2.4-1", &c),
+            "at 12:34:56 std::io::Error mesa 1:25.2.4-1"
+        );
     }
 
     #[test]
