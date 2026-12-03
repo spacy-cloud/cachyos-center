@@ -12,6 +12,9 @@ ignore = [
     # Unmaintained, compile-time only: pulled in by gtk3-macros of Tauri's
     # Linux stack (gtk-rs 0.18). No runtime code of it ends up in the binaries.
     { id = "RUSTSEC-2024-0370", reason = "transitive proc-macro of gtk-rs 0.18 (Tauri Linux stack)" },
+    # Only builds with the bundled SQLite source are affected. rusqlite is used without the
+    # `bundled` feature and links the system SQLite (PKGBUILD depends on `sqlite`).
+    { id = "RUSTSEC-2026-0459", reason = "rusqlite links the system SQLite, the bundled source is not built" },
 ]
 
 [licenses]
