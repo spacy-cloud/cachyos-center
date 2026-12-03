@@ -416,7 +416,6 @@ version = "0.1.0"
 dependencies = [
  "alpm",
  "cachyos-center-core",
- "pacmanconf",
  "serde",
  "serde_json",
 ]
@@ -532,7 +531,6 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
- "tracing",
 ]
 
 [[package]]
