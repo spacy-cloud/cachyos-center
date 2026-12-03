@@ -858,9 +858,22 @@ impl Engine {
     /// exclusively). Otherwise the returned file holds the lock shared, so that no preflight
     /// can start (and write to the journal) while the recovery runs.
     fn preflight_state(&self) -> (bool, Option<std::fs::File>) {
-        let Ok(file) = crate::preflight::open_preflight_lock(&self.config.preflight_lock_file())
-        else {
-            return (false, None);
+        let path = self.config.preflight_lock_file();
+        // Read-only as a fallback (immutable file, read-only file system): a lock held by a
+        // running preflight is still visible, and flock works on a read-only descriptor.
+        let file = match crate::preflight::open_preflight_lock(&path) {
+            Ok(file) => file,
+            Err(_) => {
+                use std::os::unix::fs::OpenOptionsExt;
+                match std::fs::OpenOptions::new()
+                    .read(true)
+                    .custom_flags(libc::O_NOFOLLOW)
+                    .open(&path)
+                {
+                    Ok(file) => file,
+                    Err(_) => return (false, None),
+                }
+            }
         };
         match file.try_lock_shared() {
             Ok(()) => (false, Some(file)),
