@@ -246,12 +246,12 @@
   },
   {
     "url": "https://github.com/spacy-cloud/cachyos-center/x/..?a=b",
-    "expect": "allow",
-    "note": "Punktsegment vor Query bleibt im Repo"
+    "expect": "deny",
+    "note": "Punktsegment vor Query bleibt im Repo – abgelehnt: Positivliste erlaubt keine ..-Segmente und kein %"
   },
   {
     "url": "https://github.com/spacy-cloud/cachyos-center/%252e%252e/%252e%252e/evil",
-    "expect": "allow",
-    "note": "doppelt kodiert, bleibt wörtlich im Repo (GitHub 404)"
+    "expect": "deny",
+    "note": "doppelt kodiert, bleibt wörtlich im Repo (GitHub 404) – abgelehnt: Positivliste erlaubt keine ..-Segmente und kein %"
   }
 ]

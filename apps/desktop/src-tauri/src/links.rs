@@ -23,14 +23,26 @@ fn is_invisible(c: char) -> bool {
     matches!(c, '\u{00ad}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2064}' | '\u{2066}'..='\u{2069}' | '\u{feff}')
 }
 
-/// `..`/`.` segments, also percent-encoded or with backslashes (browsers treat `\` as `/`):
-/// the browser resolves them, so a path that starts inside the repository could leave it.
-fn has_dot_segments(path: &str) -> bool {
-    path.contains('\\')
-        || path.to_ascii_lowercase().contains("%2e")
-        || path
-            .split('/')
-            .any(|segment| segment == "." || segment == "..")
+/// Whether a GitHub path stays inside the project repository. The path part (before `?` and
+/// `#`) must be the repository or a path below it whose segments only use letters, digits and
+/// `- _ . + ~ @ = ,`, and no segment may be `.` or `..`. A positive list, because browsers and
+/// GitHub resolve many spellings of `..` (`%2e%2e`, `..\`, `..;`) on their own.
+fn inside_project_repo(path: &str) -> bool {
+    let path = path.to_lowercase();
+    let path = path.split(['?', '#']).next().unwrap_or_default();
+    let Some(rest) = path.strip_prefix(PROJECT_REPO) else {
+        return false;
+    };
+    if !(rest.is_empty() || rest.starts_with('/')) {
+        return false;
+    }
+    rest.split('/').filter(|s| !s.is_empty()).all(|segment| {
+        segment != "."
+            && segment != ".."
+            && segment
+                .chars()
+                .all(|c| c.is_alphanumeric() || "-_.+~@=,".contains(c))
+    })
 }
 
 /// Only `https://` URLs on the allow-listed hosts; GitHub only for the project repository.
@@ -55,17 +67,10 @@ pub fn validate_url(url: &str) -> AppResult<()> {
     if !ALLOWED_HOSTS.contains(&host.as_str()) {
         return Err(AppError::invalid(format!("host {host} is not allowed")));
     }
-    if host == "github.com" {
-        let repo = path.to_ascii_lowercase();
-        let inside_repo = !has_dot_segments(&repo)
-            && repo
-                .strip_prefix(PROJECT_REPO)
-                .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'));
-        if !inside_repo {
-            return Err(AppError::invalid(
-                "only the project repository can be opened on GitHub",
-            ));
-        }
+    if host == "github.com" && !inside_project_repo(path) {
+        return Err(AppError::invalid(
+            "only the project repository can be opened on GitHub",
+        ));
     }
     Ok(())
 }
