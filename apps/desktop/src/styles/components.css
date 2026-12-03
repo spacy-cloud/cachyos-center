@@ -1077,9 +1077,19 @@
   overflow-wrap: anywhere;
 }
 
-/* Phases of an operation: the framework's numbered steps. */
+/* Phases of an operation: the framework's numbered steps; the current one also blinks. */
 .stepper.sc-steps > li {
   font-size: var(--sc-size-sm);
+}
+
+.stepper__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-space-2);
+}
+
+.stepper__label .sc-loader {
+  color: var(--sc-mark);
 }
 
 /* Forms ---------------------------------------------------------------------- */
@@ -1166,7 +1176,9 @@
 }
 
 .switch:disabled {
-  border-color: var(--sc-hair);
+  border-color: var(--sc-muted);
+  border-style: dashed;
+  cursor: not-allowed;
 }
 
 .switch__thumb {
@@ -1184,7 +1196,7 @@
 }
 
 .switch:disabled .switch__thumb {
-  background: var(--sc-hair);
+  background: var(--sc-muted);
 }
 
 .radio-cards {
@@ -1237,7 +1249,9 @@
 }
 
 .radio-card__control:disabled {
-  border-color: var(--sc-hair);
+  border-color: var(--sc-muted);
+  border-style: dashed;
+  cursor: not-allowed;
 }
 
 .radio-card__indicator {
@@ -1407,6 +1421,12 @@
   outline: none;
 }
 
+/* .sc-tabs scrolls horizontally (overflow-x: auto) and would cut off the focus outline of the
+   tabs; draw it inside the tab instead. */
+.sc-tabs > :focus-visible {
+  outline-offset: calc(-1 * var(--sc-focus-width) - 2px);
+}
+
 /* Software ------------------------------------------------------------------- */
 
 .list-pane {
@@ -1508,7 +1528,7 @@
 }
 
 .package-row__name {
-  font-weight: 600;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -1753,7 +1773,7 @@
 }
 
 .finding__title {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .finding__detail {
@@ -1788,7 +1808,7 @@
 
 .activity-item__title {
   font-size: var(--sc-size-md);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .activity-item__meta {

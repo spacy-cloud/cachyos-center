@@ -1,6 +1,7 @@
 # Herkunft
 
-Kopie des spacy.cloud Style-Frameworks (Projekt `spacycloud/devops/style-framework`),
+Kopie des spacy.cloud Style-Frameworks (Projekt `spacycloud/devops/style-framework`, derzeit
+nicht öffentlich),
 Version 0.1.0, Stand Branch `staging`, Commit `4b2c999a` (2026-11-03).
 
 Übernommen sind nur `dist/spacy.css` und `fonts/`, beides unverändert. Die Oberfläche

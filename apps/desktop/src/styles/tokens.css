@@ -12,6 +12,14 @@
   /* Minimum width of transaction dialogs (560px at 16px); full-screen sheet below. */
   --cc-dialog-min-width: 35rem;
   --cc-dialog-max-width: 54rem;
+
+  /* Type sizes in rem instead of the framework's px, so the text grows with the system's
+     font size (large text in GNOME/KDE, browser zoom of fonts). Same values at 16px. */
+  --sc-size-2xs: 0.6875rem;
+  --sc-size-xs: 0.75rem;
+  --sc-size-sm: 0.8125rem;
+  --sc-size-md-sm: 0.90625rem;
+  --sc-size-md: 1rem;
 }
 
 /* Compact density reduces spacing and line height, never the font size. */

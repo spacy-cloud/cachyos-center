@@ -145,6 +145,11 @@
   text-decoration: none;
 }
 
+/* The sidebar scrolls (overflow), which would cut off an outline outside the link. */
+.nav-link:focus-visible {
+  outline-offset: calc(-1 * var(--sc-focus-width) - 2px);
+}
+
 .nav-link:hover {
   background: var(--sc-mark-wash);
 }
@@ -153,7 +158,7 @@
   border-left-color: var(--sc-mark);
   background: var(--sc-mark-wash);
   color: var(--sc-mark-text);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .nav-link__icon {

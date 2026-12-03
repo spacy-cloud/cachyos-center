@@ -2,7 +2,7 @@
 
 body {
   min-width: 20rem;
-  font-size: var(--sc-size-md-sm);
+  font-size: var(--sc-size-md);
   -webkit-font-smoothing: antialiased;
 }
 

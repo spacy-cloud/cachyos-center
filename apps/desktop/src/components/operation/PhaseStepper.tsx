@@ -1,4 +1,3 @@
-
 import type { OperationKind } from '../../bindings/OperationKind';
 import type { OperationState } from '../../bindings/OperationState';
 import { useI18n } from '../../i18n';
@@ -39,7 +38,14 @@ export function PhaseStepper({ kind, state }: { kind: OperationKind; state: Oper
         const status = index < current ? 'done' : index === current ? 'current' : 'pending';
         return (
           <li key={phase} className={`stepper__step stepper__step--${status}${status === 'done' ? ' is-done' : ''}`} aria-current={status === 'current' ? 'step' : undefined}>
-            <span className="stepper__label">{t(`operation.phase.${phase}`)}</span>
+            <span className="stepper__label">
+              {t(`operation.phase.${phase}`)}
+              {status === 'current' ? (
+                <span className="sc-loader" aria-hidden="true">
+                  <i />
+                </span>
+              ) : null}
+            </span>
             <span className="sc-visually-hidden"> ({t(`operation.phaseStatus.${status}`)})</span>
           </li>
         );
