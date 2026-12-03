@@ -143,7 +143,7 @@ fn load() -> Result<Loaded, LoadError> {
         return Err(LoadError {
             problem: BackendProblem::BridgeMissing,
             reason: format!(
-                "{ALPM_BRIDGE_FILE} was not found (searched next to the executable and in {LIBEXEC_DIR})"
+                "{ALPM_BRIDGE_FILE} was not found (searched next to the executable, one level above it, the Cargo build directory of unprivileged debug builds and {LIBEXEC_DIR})"
             ),
         });
     }
