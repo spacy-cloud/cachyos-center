@@ -182,19 +182,22 @@ async fn prepare(run: &mut Run<'_>, policy: &AutoUpdateConfig, packages: Package
     let news_path = config.news_cache();
     let cache = NewsCache::load(&news_path);
     let t = now();
-    let cache = tokio::task::spawn_blocking(move || news::fetch_all(&cache, t))
-        .await
-        .unwrap_or_default();
-    let _ = cache.save(&news_path);
-    let news_status = news::status(&cache, policy.news_acknowledged_until, false, now());
-    if !news_status.errors.is_empty() {
-        reasons.push("news check not possible".into());
-    }
-    if news_status.unread_count > 0 {
-        reasons.push(format!(
-            "{} unread Arch Linux/CachyOS news",
-            news_status.unread_count
-        ));
+    match tokio::task::spawn_blocking(move || news::fetch_all(&cache, t)).await {
+        Ok(cache) => {
+            let _ = cache.save(&news_path);
+            let news_status = news::status(&cache, policy.news_acknowledged_until, false, now());
+            if !news_status.errors.is_empty() {
+                reasons.push("news check not possible".into());
+            }
+            if news_status.unread_count > 0 {
+                reasons.push(format!(
+                    "{} unread Arch Linux/CachyOS news",
+                    news_status.unread_count
+                ));
+            }
+        }
+        // A failed fetch is "not checkable", never "no news"; the old cache stays as it is.
+        Err(e) => reasons.push(format!("news check not possible: {e}")),
     }
     if !reasons.is_empty() {
         return run.needs_attention(&reasons);

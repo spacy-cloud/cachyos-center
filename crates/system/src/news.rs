@@ -106,6 +106,9 @@ pub fn parse_rss(xml: &str, source: NewsSource) -> Result<Vec<FeedItem>, String>
     let mut items = Vec::new();
     let (mut title, mut link, mut date) = (String::new(), String::new(), String::new());
     let mut saw_rss = false;
+    // A feed whose dates all fail to parse (e.g. a new date format) must not look like
+    // "no news": that would open the news gate for unattended installation.
+    let (mut seen, mut undated) = (0usize, 0usize);
     loop {
         match reader.read_event() {
             Ok(Event::Start(e)) => {
@@ -126,6 +129,10 @@ pub fn parse_rss(xml: &str, source: NewsSource) -> Result<Vec<FeedItem>, String>
             Ok(Event::End(_)) => {
                 if path.last().map(String::as_str) == Some("item") {
                     let published = timefmt::parse_rfc2822(date.trim());
+                    seen += 1;
+                    if published.is_none() {
+                        undated += 1;
+                    }
                     let link = link.trim();
                     if let Some(published_at) = published
                         && link.starts_with("https://")
@@ -175,6 +182,9 @@ pub fn parse_rss(xml: &str, source: NewsSource) -> Result<Vec<FeedItem>, String>
     }
     if !saw_rss {
         return Err("not an RSS document".into());
+    }
+    if seen > 0 && undated == seen {
+        return Err(format!("none of the {seen} items has a readable date"));
     }
     Ok(items)
 }
@@ -272,6 +282,18 @@ mod tests {
             "Mkinitcpio >=42 requires manual intervention"
         );
         assert_eq!(items[0].link, "https://archlinux.org/news/mkinitcpio-42/");
+    }
+
+    #[test]
+    fn rejects_feeds_without_readable_dates() {
+        let iso = r#"<rss version="2.0"><channel>
+<item><title>A</title><link>https://archlinux.org/news/a/</link><pubDate>2026-09-22T09:09:27Z</pubDate></item>
+<item><title>B</title><link>https://archlinux.org/news/b/</link><pubDate>2026-09-21T09:09:27Z</pubDate></item>
+</channel></rss>"#;
+        assert!(parse_rss(iso, NewsSource::ArchLinux).is_err());
+        // An empty feed is fine: there is simply no news.
+        let empty = r#"<rss version="2.0"><channel><title>x</title></channel></rss>"#;
+        assert_eq!(parse_rss(empty, NewsSource::ArchLinux).unwrap().len(), 0);
     }
 
     #[test]
