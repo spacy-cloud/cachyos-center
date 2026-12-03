@@ -213,3 +213,21 @@ fn corrupt_state_file_is_no_evidence() {
     assert_eq!(op.state, OperationState::NeedsAttention, "{op:?}");
     assert!(op.outcome_unknown, "{op:?}");
 }
+
+#[test]
+#[ignore = "Befund (Kleinigkeit, vorbestehend): ein Log ohne Inhalt (LogFile = /dev/null) gilt als Beleg für „nichts geändert“"]
+fn log_on_dev_null_is_no_evidence_that_nothing_changed() {
+    // pacman.conf mit `LogFile = /dev/null` (hier per Symlink nachgebildet): pacman protokolliert
+    // nichts. Das leere „Log“ ist kein Beleg dafür, dass keine Transaktion lief.
+    let dir = tempfile::tempdir().unwrap();
+    let log = log_path(dir.path());
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    std::os::unix::fs::symlink("/dev/null", &log).unwrap();
+    installing_op(dir.path());
+    save_position(dir.path(), pacman_log::position(&log));
+    let op = recovered(dir.path());
+    assert!(
+        !op.summary.contains("no package was changed"),
+        "claims nothing changed without any evidence: {op:?}"
+    );
+}
