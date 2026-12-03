@@ -254,7 +254,8 @@ mod tests {
         // Old layout: target/debug/deps/<test>; new layout: target/debug/build/<crate>/<hash>/out/<test>.
         // In both cases the bridge in target/debug must be among the candidates.
         if !cfg!(debug_assertions) || is_root() {
-            // Release builds (PKGBUILD check()) and root only search the installed location.
+            // The extra ancestors are only searched by unprivileged debug builds; release
+            // builds (PKGBUILD check()) look next to the executable and one level up.
             return;
         }
         let exe = std::env::current_exe().unwrap();
