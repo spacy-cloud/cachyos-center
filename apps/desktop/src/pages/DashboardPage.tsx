@@ -123,7 +123,7 @@ function UpdatesCard({ updates, headline }: { updates: UpdateCheckResult; headli
       title={t('dashboard.card.updates')}
       icon={<CircleArrowUp />}
       footer={
-        <a className="card-link" href={hrefFor('updates')}>
+        <a className="card-link sc-link" href={hrefFor('updates')}>
           {t('dashboard.card.updatesLink')} <ArrowRight aria-hidden="true" />
         </a>
       }
@@ -163,7 +163,7 @@ function SystemCard({ dashboard }: { dashboard: Dashboard }) {
       icon={<Cpu />}
       className="card--wide"
       footer={
-        <a className="card-link" href={hrefFor('system')}>
+        <a className="card-link sc-link" href={hrefFor('system')}>
           {t('dashboard.card.systemLink')} <ArrowRight aria-hidden="true" />
         </a>
       }
@@ -171,7 +171,7 @@ function SystemCard({ dashboard }: { dashboard: Dashboard }) {
       <KeyValueList className="kv--compact kv--columns">
         <KeyValue label={t('system.os.name')}>
           {s.os}
-          {!s.isCachyos ? <span className="muted block">{t('dashboard.os.notCachyos')}</span> : null}
+          {!s.isCachyos ? <span className="sc-muted block">{t('dashboard.os.notCachyos')}</span> : null}
         </KeyValue>
         <KeyValue label={t('dashboard.card.kernel')}>
           <span className="mono">{s.kernel}</span>
@@ -210,7 +210,7 @@ function SoftwareCard({ dashboard }: { dashboard: Dashboard }) {
       title={t('dashboard.card.software')}
       icon={<Package />}
       footer={
-        <a className="card-link" href={hrefFor('software')}>
+        <a className="card-link sc-link" href={hrefFor('software')}>
           {t('dashboard.card.softwareLink')} <ArrowRight aria-hidden="true" />
         </a>
       }
@@ -221,7 +221,7 @@ function SoftwareCard({ dashboard }: { dashboard: Dashboard }) {
             <span className="big-number__value">{fmt.number(dashboard.installedCount)}</span>
             <span className="big-number__label">{t('dashboard.card.installed')}</span>
           </p>
-          <p className="muted">{t('dashboard.card.foreign', { count: dashboard.foreignCount })}</p>
+          <p className="sc-muted">{t('dashboard.card.foreign', { count: dashboard.foreignCount })}</p>
         </>
       ) : (
         <p className="big-number big-number--unknown">
@@ -242,7 +242,7 @@ function HealthCard({ dashboard }: { dashboard: Dashboard }) {
       title={t('dashboard.card.health')}
       icon={<HeartPulse />}
       footer={
-        <a className="card-link" href={hrefFor('system', 'health')}>
+        <a className="card-link sc-link" href={hrefFor('system', 'health')}>
           {t('dashboard.card.healthLink')} <ArrowRight aria-hidden="true" />
         </a>
       }
@@ -257,7 +257,7 @@ function HealthCard({ dashboard }: { dashboard: Dashboard }) {
             <li key={item.kind} className={`icon-list__item icon-list__item--${item.severity === 'critical' ? 'danger' : item.severity}`}>
               <SeverityIcon severity={item.severity} />
               <span>
-                <span className="sr-only">{t(`severity.${item.severity}`)}: </span>
+                <span className="sc-visually-hidden">{t(`severity.${item.severity}`)}: </span>
                 {t(`health.kind.${item.kind}`)}
                 {item.count !== null ? ` (${item.count})` : ''}
               </span>
@@ -265,7 +265,7 @@ function HealthCard({ dashboard }: { dashboard: Dashboard }) {
           ))}
         </ul>
       ) : null}
-      {more > 0 ? <p className="muted">{t('common.more', { count: more })}</p> : null}
+      {more > 0 ? <p className="sc-muted">{t('common.more', { count: more })}</p> : null}
     </Card>
   );
 }
@@ -314,7 +314,7 @@ export function DashboardPage() {
     );
   } else if (headline.kind === 'updates') {
     primary = (
-      <a className="btn btn--primary" href={hrefFor('updates')}>
+      <a className="sc-btn sc-btn--primary" href={hrefFor('updates')}>
         <span className="btn__icon" aria-hidden="true">
           <CircleArrowUp />
         </span>
@@ -392,7 +392,7 @@ export function DashboardPage() {
         title={t('dashboard.lastActivity')}
         icon={<Info />}
         footer={
-          <a className="card-link" href={hrefFor('activity')}>
+          <a className="card-link sc-link" href={hrefFor('activity')}>
             {t('dashboard.lastActivityLink')} <ArrowRight aria-hidden="true" />
           </a>
         }
@@ -404,7 +404,7 @@ export function DashboardPage() {
             <TimeText seconds={last.endedAt ?? last.startedAt} />
           </p>
         ) : (
-          <p className="muted">{t('dashboard.lastActivityNone')}</p>
+          <p className="sc-muted">{t('dashboard.lastActivityNone')}</p>
         )}
       </Card>
     </div>

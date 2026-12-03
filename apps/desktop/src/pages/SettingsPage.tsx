@@ -24,8 +24,8 @@ type SaveState = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved' } | { k
 
 function LabeledChips<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly { value: T; label: string }[]; onChange(value: T): void }) {
   return (
-    <div className="field">
-      <p className="field__label" aria-hidden="true">
+    <div className="field sc-field">
+      <p className="sc-field-label" aria-hidden="true">
         {label}
       </p>
       <ChipGroup label={label} value={value} options={options} onValueChange={onChange} />
@@ -52,7 +52,7 @@ export function SettingsPage() {
     <div className="page">
       <PageHeader title={t('settings.title')} subtitle={t('settings.subtitle')} />
       <div className="settings-status">
-        <p className="muted">{t('settings.savedImmediately')}</p>
+        <p className="sc-muted">{t('settings.savedImmediately')}</p>
         <p role="status" className="settings-status__live">
           {saveState.kind === 'saving' ? t('common.saving') : saveState.kind === 'saved' ? t('common.saved') : ''}
         </p>

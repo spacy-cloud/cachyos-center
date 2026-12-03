@@ -125,7 +125,7 @@ export function PreUpgradeChecks({ updates, plan, dashboard, health, news, gate 
 
   return (
     <Card title={t('precheck.title')} icon={<Check />}>
-      <p className="muted">{t('precheck.intro')}</p>
+      <p className="sc-muted">{t('precheck.intro')}</p>
       <ul className="checklist">
         <CheckRow label={t('precheck.network')} state={networkState}>
           {networkText}
@@ -159,7 +159,7 @@ export function PreUpgradeChecks({ updates, plan, dashboard, health, news, gate 
           </p>
           {gate.state === 'unread' && gate.incomplete ? <p>{newsData?.disabled ? t('precheck.news.disabled') : t('precheck.news.unavailable')}</p> : null}
           {newsData && newsData.errors.length > 0 ? (
-            <ul className="plain-list muted">
+            <ul className="plain-list sc-muted">
               {newsData.errors.map((error) => (
                 <li key={error.source}>{t('precheck.news.feedError', { source: t(`news.source.${error.source}`) })}</li>
               ))}
@@ -172,7 +172,7 @@ export function PreUpgradeChecks({ updates, plan, dashboard, health, news, gate 
                   <li key={item.link} className="news-list__item">
                     <span className="news-list__source">{t(`news.source.${item.source}`)}</span>
                     {isOpenableUrl(item.link) ? <ExternalLink url={item.link}>{item.title}</ExternalLink> : <span>{item.title}</span>}
-                    <span className="muted">{t('news.published', { time: fmt.date(item.publishedAt) })}</span>
+                    <span className="sc-muted">{t('news.published', { time: fmt.date(item.publishedAt) })}</span>
                   </li>
                 ))}
               </ul>
@@ -191,7 +191,7 @@ export function PreUpgradeChecks({ updates, plan, dashboard, health, news, gate 
         </CheckRow>
         <CheckRow label={t('precheck.snapshot')} state={snapshotState}>
           <p>{snapshotText}</p>
-          <p className="muted">{t('precheck.snapshot.limit')}</p>
+          <p className="sc-muted">{t('precheck.snapshot.limit')}</p>
         </CheckRow>
         {dashboard?.offlineUpdatePrepared ? (
           <CheckRow label={t('precheck.offline')} state="blocked">

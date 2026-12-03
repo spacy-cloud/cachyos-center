@@ -46,7 +46,7 @@ export function McpSection({ enabled, onToggle }: { enabled: boolean; onToggle(e
                 {setup.data.tools.map((tool) => (
                   <li key={tool}>
                     <code>{tool}</code>
-                    {TOOL_KEYS[tool] ? <span className="muted"> – {t(TOOL_KEYS[tool])}</span> : null}
+                    {TOOL_KEYS[tool] ? <span className="sc-muted"> – {t(TOOL_KEYS[tool])}</span> : null}
                   </li>
                 ))}
               </ul>
@@ -60,7 +60,7 @@ export function McpSection({ enabled, onToggle }: { enabled: boolean; onToggle(e
             {setup.data.hostConfig}
           </pre>
           <CopyButton text={setup.data.hostConfig} label={t('settings.mcp.copyConfig')} doneLabel={t('settings.mcp.configCopied')} />
-          <p className="field__hint">{t('settings.mcp.manual')}</p>
+          <p className="sc-hint">{t('settings.mcp.manual')}</p>
         </>
       ) : null}
     </Card>

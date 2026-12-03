@@ -89,7 +89,7 @@ export function PlanChangedDialog({ kind, confirmed, actual, onClose, onConfirm 
       {gate?.state === 'unread' ? <Notice tone="warning" title={t('upgrade.dialog.newsUnread', { count: gate.unreadCount })} /> : null}
       {gate?.state === 'unavailable' ? <Notice tone="warning" title={t('upgrade.dialog.newsUnavailable')} /> : null}
       {needsAck ? <Checkbox label={t('upgrade.dialog.newsAck')} checked={acknowledged} onChange={setAcknowledged} /> : null}
-      <p className="muted">{t('plan.polkitNote')}</p>
+      <p className="sc-muted">{t('plan.polkitNote')}</p>
       {error ? <ErrorPanel error={error} announce title={`${t('operation.startFailed')}: ${t(`error.${error.code}.title`)}`} /> : null}
     </AppDialog>
   );

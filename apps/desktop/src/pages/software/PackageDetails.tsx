@@ -21,7 +21,7 @@ import { useResource } from '../../state/useResource';
 
 function NameList({ names }: { names: readonly string[] }) {
   const { t } = useI18n();
-  if (names.length === 0) return <span className="muted">{t('common.none')}</span>;
+  if (names.length === 0) return <span className="sc-muted">{t('common.none')}</span>;
   return (
     <ul className="package-chips">
       {names.map((name) => (
@@ -104,7 +104,7 @@ export function PackageDetails({ reference, onClose, onInstall, onRemove }: Pack
             </div>
           )}
           {record.critical ? <p className="status-line status-line--danger">{t('software.details.criticalHint')}</p> : null}
-          {record.ignored ? <p className="muted">{t('software.details.ignoredHint')}</p> : null}
+          {record.ignored ? <p className="sc-muted">{t('software.details.ignoredHint')}</p> : null}
 
           <KeyValueList>
             <KeyValue label={t('software.details.installedVersion')}>
@@ -129,7 +129,7 @@ export function PackageDetails({ reference, onClose, onInstall, onRemove }: Pack
                 ) : (
                   <>
                     <code className="break">{record.url}</code> <CopyButton text={record.url} />
-                    <span className="field__hint block">{t('software.details.homepageHint')}</span>
+                    <span className="sc-hint block">{t('software.details.homepageHint')}</span>
                   </>
                 )}
               </KeyValue>

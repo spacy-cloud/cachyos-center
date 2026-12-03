@@ -82,7 +82,7 @@ export function SystemPage() {
             </Card>
             <Card title={t('system.section.gpu')} icon={<Monitor />}>
               {info.gpus.length === 0 ? (
-                <p className="muted">{t('system.gpu.none')}</p>
+                <p className="sc-muted">{t('system.gpu.none')}</p>
               ) : (
                 info.gpus.map((gpu) => (
                   <KeyValueList key={gpu.pciId}>
@@ -123,7 +123,7 @@ export function SystemPage() {
                         value={used}
                         aria-label={t('system.disk.usageLabel', { mount: disk.mountPoint })}
                       />
-                      <span className="muted">
+                      <span className="sc-muted">
                         {t('system.disk.value', { available: fmt.bytes(disk.availableBytes), total: fmt.bytes(disk.totalBytes), filesystem: disk.filesystem })}
                       </span>
                     </li>
@@ -148,7 +148,7 @@ export function SystemPage() {
                     <>
                       {t('system.pacman.backendUnavailable')}
                       <span className="block">{t(`backend.problem.${info.pacman.backend.problem}`)}</span>
-                      <span className="muted block break">{t('backend.technicalReason', { reason: info.pacman.backend.reason })}</span>
+                      <span className="sc-muted block break">{t('backend.technicalReason', { reason: info.pacman.backend.reason })}</span>
                     </>
                   )}
                 </KeyValue>

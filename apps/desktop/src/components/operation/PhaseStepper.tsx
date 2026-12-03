@@ -1,4 +1,3 @@
-import { Check, Circle, LoaderCircle } from 'lucide-react';
 
 import type { OperationKind } from '../../bindings/OperationKind';
 import type { OperationState } from '../../bindings/OperationState';
@@ -29,22 +28,19 @@ function phaseIndex(kind: OperationKind, state: OperationState): number {
   }
 }
 
-/** Phases of a running operation; the current one is marked with icon and text. */
+/** Phases of a running operation (framework steps: numbered, done ones ticked); the current one is marked with line and text. */
 export function PhaseStepper({ kind, state }: { kind: OperationKind; state: OperationState }) {
   const { t } = useI18n();
   const phases = phasesFor(kind);
   const current = phaseIndex(kind, state);
   return (
-    <ol className="stepper" aria-label={t('operation.phases')}>
+    <ol className="stepper sc-steps" aria-label={t('operation.phases')}>
       {phases.map((phase, index) => {
         const status = index < current ? 'done' : index === current ? 'current' : 'pending';
         return (
-          <li key={phase} className={`stepper__step stepper__step--${status}`} aria-current={status === 'current' ? 'step' : undefined}>
-            <span className="stepper__icon" aria-hidden="true">
-              {status === 'done' ? <Check /> : status === 'current' ? <LoaderCircle className="spin" /> : <Circle />}
-            </span>
+          <li key={phase} className={`stepper__step stepper__step--${status}${status === 'done' ? ' is-done' : ''}`} aria-current={status === 'current' ? 'step' : undefined}>
             <span className="stepper__label">{t(`operation.phase.${phase}`)}</span>
-            <span className="sr-only"> ({t(`operation.phaseStatus.${status}`)})</span>
+            <span className="sc-visually-hidden"> ({t(`operation.phaseStatus.${status}`)})</span>
           </li>
         );
       })}

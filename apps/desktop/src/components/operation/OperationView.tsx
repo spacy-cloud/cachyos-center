@@ -90,14 +90,14 @@ function ProgressInfo({ operation }: { operation: Operation }) {
   return (
     <div className="operation-progress">
       {progress.currentPackage ? <p>{t('operation.currentPackage', { name: progress.currentPackage })}</p> : null}
-      {progress.step ? <p className="muted">{t(`operation.step.${progress.step}`)}</p> : null}
+      {progress.step ? <p className="sc-muted">{t(`operation.step.${progress.step}`)}</p> : null}
       {total !== null && total > 0 ? (
         <div className="operation-progress__count">
-          <progress className="progress" value={progress.packagesDone} max={total} aria-label={t('operation.progressLabel')} />
+          <progress className="sc-progress" value={progress.packagesDone} max={total} aria-label={t('operation.progressLabel')} />
           <span>{t('operation.progress', { done: progress.packagesDone, total })}</span>
         </div>
       ) : (
-        <p className="muted">{t('operation.progressUnknown')}</p>
+        <p className="sc-muted">{t('operation.progressUnknown')}</p>
       )}
     </div>
   );
@@ -117,10 +117,10 @@ function ChangeSummary({ operation }: { operation: Operation }) {
           ))}
         </ul>
       ) : (
-        <p className="muted">{t('operation.changes.none')}</p>
+        <p className="sc-muted">{t('operation.changes.none')}</p>
       )}
       {changes.packages.length > 0 ? (
-        <details className="details">
+        <details className="details sc-details">
           <summary>{t('operation.changes.packages')}</summary>
           <p className="mono">{changes.packages.join(', ')}</p>
         </details>
@@ -150,7 +150,7 @@ function ResultSummary(props: OperationViewProps & { operation: Operation }) {
         }
       >
         <p>{t('operation.planChanged.text')}</p>
-        {diff && !isDiffEmpty(diff) ? <PlanDiffView diff={diff} confirmed={confirmedPlan} /> : <p className="muted">{t('planChanged.noDiff')}</p>}
+        {diff && !isDiffEmpty(diff) ? <PlanDiffView diff={diff} confirmed={confirmedPlan} /> : <p className="sc-muted">{t('planChanged.noDiff')}</p>}
       </Notice>,
     );
   } else if (operation.outcomeUnknown) {
@@ -237,7 +237,7 @@ function ResultSummary(props: OperationViewProps & { operation: Operation }) {
   }
   if (resultPending) {
     blocks.push(
-      <p key="blocked" className="muted">
+      <p key="blocked" className="sc-muted">
         {t('operation.blockedUntilDismissed')}
       </p>,
     );
@@ -282,7 +282,7 @@ export function OperationView(props: OperationViewProps) {
           ) : null}
         </div>
       </header>
-      <p className="sr-only" aria-live="polite">
+      <p className="sc-visually-hidden" aria-live="polite">
         {`${title}: ${label}`}
       </p>
       {expanded ? (
@@ -306,13 +306,13 @@ export function OperationView(props: OperationViewProps) {
                   <Button variant="danger" size="sm" icon={<X />} busy={cancelBusy} onClick={onCancel}>
                     {cancelBusy ? t('operation.cancelling') : t('operation.cancel')}
                   </Button>
-                  <span className="muted">{t('operation.cancelHint')}</span>
+                  <span className="sc-muted">{t('operation.cancelHint')}</span>
                 </div>
               ) : null}
               {cancelError ? <ErrorPanel error={cancelError} announce title={t('operation.cancelFailed')} /> : null}
             </>
           ) : null}
-          {!operation ? <p className="muted">{t('operation.starting')}</p> : null}
+          {!operation ? <p className="sc-muted">{t('operation.starting')}</p> : null}
           {operation && terminal ? <ResultSummary {...props} operation={operation} /> : null}
           {tracked.pollError && !terminal ? (
             <p className="status-line status-line--warning" role="status">

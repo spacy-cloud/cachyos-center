@@ -141,7 +141,7 @@ export function UpdatesPage() {
           {updates.error ? (
             <ErrorPanel error={updates.error} onRetry={() => void status.checkUpdates()} retryBusy={status.checking} focusFallback={CHECK_BUTTON_ID} />
           ) : null}
-          <p className="muted">
+          <p className="sc-muted">
             {updates.attemptedAt !== null ? t('updates.lastAttempt', { time: fmt.relative(updates.attemptedAt, now) }) : null}{' '}
             {updates.checkedAt !== null ? t('updates.lastSuccess', { time: fmt.dateTime(updates.checkedAt) }) : null}
           </p>
@@ -157,7 +157,7 @@ export function UpdatesPage() {
       {hasData ? (
         <>
           {updates.status === 'fresh' && updates.checkedAt !== null ? (
-            <p className="muted">{t('updates.stateFresh', { time: fmt.relative(updates.checkedAt, now) })}</p>
+            <p className="sc-muted">{t('updates.stateFresh', { time: fmt.relative(updates.checkedAt, now) })}</p>
           ) : null}
           {updates.updates.length === 0 && updates.status === 'fresh' ? (
             updates.heldBack.length > 0 ? (
@@ -176,7 +176,7 @@ export function UpdatesPage() {
               }
               icon={<CircleArrowUp />}
             >
-              <p className="muted">{partial ? t('updates.list.explanationHeldBack') : t('updates.list.explanation')}</p>
+              <p className="sc-muted">{partial ? t('updates.list.explanationHeldBack') : t('updates.list.explanation')}</p>
               <UpdateTable updates={updates.updates} caption={t('updates.list.title', { count: updates.updates.length })} />
               <p className="table-footer">
                 {updates.totalDownloadSize !== null ? t('updates.list.totalDownload', { size: fmt.bytes(updates.totalDownloadSize) }) : null}

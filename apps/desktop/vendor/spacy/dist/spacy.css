@@ -1,0 +1,1646 @@
+/* spacy.cloud Style-Framework 0.1.0, gebündelt aus spacy.css. Nicht von Hand ändern. */
+@layer sc.reset, sc.tokens, sc.base, sc.layout, sc.components, sc.utilities;
+
+/* ---- src/fonts.css ---- */
+/* Schriften, selbst gehostet (SIL Open Font License 1.1, siehe fonts/OFL.md).
+   Nur latin + latin-ext. Kein Google-Fonts-CDN, damit keine Besucher-IP an Dritte geht.
+   Pfade sind relativ zu src/ bzw. dist/; beide liegen eine Ebene unter fonts/. */
+/* Archivo — latin-ext */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 700 800;
+  font-stretch: 100% 125%;
+  font-display: swap;
+  src: url(../fonts/archivo-latin-ext-fa839703.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Archivo — latin */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 700 800;
+  font-stretch: 100% 125%;
+  font-display: swap;
+  src: url(../fonts/archivo-latin-4c18bbf2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* IBM Plex Mono — latin-ext */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/ibm-plex-mono-latin-ext-1969f6ff.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* IBM Plex Mono — latin */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/ibm-plex-mono-latin-e2661bcc.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* IBM Plex Mono — latin-ext */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/ibm-plex-mono-latin-ext-93cfae71.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* IBM Plex Mono — latin */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/ibm-plex-mono-latin-0bc96cd0.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* IBM Plex Mono — latin-ext */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../fonts/ibm-plex-mono-latin-ext-80c829cc.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* IBM Plex Mono — latin */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../fonts/ibm-plex-mono-latin-0445e586.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* IBM Plex Sans — latin-ext */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/ibm-plex-sans-latin-ext-632855d1.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* IBM Plex Sans — latin */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/ibm-plex-sans-latin-868a235a.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* IBM Plex Sans — latin-ext */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/ibm-plex-sans-latin-ext-632855d1.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* IBM Plex Sans — latin */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/ibm-plex-sans-latin-868a235a.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---- src/tokens.css ---- */
+/* GENERIERT aus tokens/tokens.json durch scripts/build.py. Nicht von Hand ändern. */
+
+@layer sc.tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* Farben: light-dark() folgt color-scheme, also System oder data-theme. */
+    --sc-paper: light-dark(#f7f8f6, #15171a); /* Seitengrund */
+    --sc-panel: light-dark(#ffffff, #1b1e21); /* Abgesetzte Fläche (Banner, Dialog), sparsam */
+    --sc-ink: light-dark(#111315, #eceeec); /* Text, starke Linien, Fokusrahmen */
+    --sc-muted: light-dark(#5a5f63, #a2a8ab); /* Nebentext, Labels, Feldränder */
+    --sc-rule: light-dark(#111315, #eceeec); /* Starke Linie (3px oben, 1px unter Kopfzeilen) */
+    --sc-hair: light-dark(#cfd2ce, #33373b); /* Haarlinie zwischen Zeilen, nur Deko */
+    --sc-mark: #9465be; /* Der eine Marker: große Flächen, Unterstreichungen, Balken */
+    --sc-mark-strong: #7e4fa8; /* Marker-Fläche unter kleiner weißer Schrift (Buttons, Hover, aktiv) */
+    --sc-mark-ink: #ffffff; /* Schrift auf Marker-Flächen */
+    --sc-mark-text: light-dark(#7e4fa8, #b58fd8); /* Violett als Schriftfarbe, nur wenn es sein muss */
+    --sc-ok: light-dark(#1d7a46, #4cc283); /* Status: läuft */
+    --sc-warn: light-dark(#b27c00, #e0a83a); /* Status: eingeschränkt, nur als Fläche */
+    --sc-warn-text: light-dark(#8a5a00, #e0a83a); /* Status: eingeschränkt, als Schrift */
+    --sc-down: light-dark(#c0362c, #ef6b5f); /* Status: gestört, Fehler */
+    --sc-none: light-dark(#d9dcd8, #2c3034); /* Keine Daten (leere Balken) */
+    --sc-mark-wash: color-mix(in srgb, var(--sc-mark) 8%, transparent);
+
+    --sc-font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+    --sc-font-body: "IBM Plex Sans", system-ui, sans-serif;
+    --sc-font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+    --sc-size-2xs: 11px;
+    --sc-size-xs: 12px;
+    --sc-size-sm: 13px;
+    --sc-size-md-sm: 14.5px;
+    --sc-size-md: 16px;
+    --sc-size-text: 1.0625rem;
+    --sc-size-lede: 1.125rem;
+    --sc-size-name: 1.15rem;
+    --sc-size-display-1: clamp(2.4rem, 6.2vw, 5.4rem);
+    --sc-size-display-2: clamp(2.2rem, 5.4vw, 4.4rem);
+    --sc-size-display-3: clamp(1.6rem, 3.6vw, 2.8rem);
+    --sc-size-figure: clamp(2rem, 4.4vw, 3.4rem);
+
+    --sc-track-display: -0.02em;
+    --sc-track-label: 0.06em;
+    --sc-track-head: 0.08em;
+
+    --sc-lead-display: 0.92;
+    --sc-lead-tight: 1.3;
+    --sc-lead-body: 1.5;
+    --sc-lead-text: 1.6;
+
+    --sc-space-1: 4px;
+    --sc-space-2: 8px;
+    --sc-space-3: 12px;
+    --sc-space-4: 16px;
+    --sc-space-5: 20px;
+    --sc-space-6: 24px;
+    --sc-space-7: 32px;
+    --sc-space-8: 40px;
+    --sc-space-9: 56px;
+    --sc-space-10: 88px;
+
+    --sc-wrap: 1120px;
+    --sc-gutter: clamp(16px, 4vw, 40px);
+    --sc-measure: 62ch;
+    --sc-measure-wide: 72ch;
+    --sc-section-pad: 36px;
+
+    --sc-rule-heavy: 3px;
+    --sc-rule-control: 1.5px;
+    --sc-rule-thin: 1px;
+
+    --sc-focus-width: 2px;
+    --sc-focus-offset: 3px;
+
+    --sc-duration: 0.18s;
+    --sc-ease: ease;
+
+    --sc-radius: 0;
+  }
+
+  /* Fest einstellen, für die ganze Seite oder einen Teilbaum. */
+  [data-theme="light"] { color-scheme: light; }
+  [data-theme="dark"] { color-scheme: dark; }
+}
+
+/* ---- src/base.css ---- */
+/* Reset und Grundelemente. Bewusst knapp: Elemente bekommen nur, was überall gilt.
+   Das Aussehen von Fließtext aus Markdown regelt .sc-prose. */
+@layer sc.reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ol, ul, pre { margin: 0; }
+  ol, ul { padding: 0; }
+  img, svg, video, canvas { display: block; max-width: 100%; }
+  img, video { height: auto; }
+  input, button, select, textarea { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+}
+
+@layer sc.base {
+  body {
+    min-height: 100vh;
+    background: var(--sc-paper);
+    color: var(--sc-ink);
+    font-family: var(--sc-font-body);
+    font-size: var(--sc-size-md);
+    line-height: var(--sc-lead-body);
+  }
+  a { color: inherit; }
+  b, strong { font-weight: 700; }
+  code, kbd, samp, pre { font-family: var(--sc-font-mono); font-size: 0.9em; }
+  hr { border: 0; border-top: var(--sc-rule-thin) solid var(--sc-hair); margin: 0; }
+  table { border-collapse: collapse; }
+  abbr[title] { text-decoration: underline dotted; }
+
+  :focus-visible {
+    outline: var(--sc-focus-width) solid var(--sc-ink);
+    outline-offset: var(--sc-focus-offset);
+  }
+  ::selection { background: var(--sc-mark); color: var(--sc-mark-ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---- src/typography.css ---- */
+/* Drei Stimmen: Display (Archivo, breit, Versalien) für Titel und Namen,
+   Body (IBM Plex Sans) für Lesetext, Mono (IBM Plex Mono, Versalien) für Labels und Daten. */
+@layer sc.base {
+  .sc-display-1, .sc-display-2, .sc-display-3 {
+    font-family: var(--sc-font-display);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: var(--sc-track-display);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .sc-display-1 { font-size: var(--sc-size-display-1); line-height: var(--sc-lead-display); }
+  .sc-display-2 { font-size: var(--sc-size-display-2); line-height: 0.95; }
+  .sc-display-3 { font-size: var(--sc-size-display-3); line-height: 1; letter-spacing: 0; }
+
+  /* Name eines Dienstes, Projekts oder Merkmals */
+  .sc-name {
+    font-family: var(--sc-font-display);
+    font-stretch: 112%;
+    font-weight: 700;
+    font-size: var(--sc-size-name);
+    line-height: var(--sc-lead-tight);
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+
+  /* Label: Abschnittstitel, Tabellenkopf, Metadaten */
+  .sc-label {
+    font: 500 var(--sc-size-xs) / 1.4 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-label);
+    text-transform: uppercase;
+  }
+  .sc-label-strong {
+    font: 700 var(--sc-size-sm) / var(--sc-lead-tight) var(--sc-font-mono);
+    letter-spacing: var(--sc-track-head);
+    text-transform: uppercase;
+  }
+
+  .sc-lede { font-size: var(--sc-size-lede); line-height: 1.55; max-width: 34ch; }
+  .sc-text { font-size: var(--sc-size-text); line-height: var(--sc-lead-text); max-width: var(--sc-measure); }
+  .sc-small { font-size: var(--sc-size-md-sm); line-height: var(--sc-lead-body); }
+  .sc-meta {
+    font: 400 var(--sc-size-xs) / 1.5 var(--sc-font-mono);
+    color: var(--sc-muted);
+    letter-spacing: var(--sc-track-label);
+    text-transform: uppercase;
+  }
+
+  /* Der Marker in Titeln. Nur ein Wort oder eine kurze Wendung pro Titel. */
+  mark, .sc-mark { background: var(--sc-mark); color: var(--sc-mark-ink); padding: 0 0.08em; }
+  /* Versionsnummern wie v0.2.0 behalten das kleine v in Versal-Labels. */
+  .sc-ver { text-transform: none; font-weight: inherit; }
+}
+
+/* ---- src/layout.css ---- */
+/* Seitengerüst wie ein Datenblatt: Kopfzeile, Dokumentleiste, Titel, Abschnitte, Fuß.
+   Umbruch auf eine Spalte bei 760px (Media Queries kennen keine Variablen). */
+@layer sc.layout {
+  .sc-wrap {
+    max-width: var(--sc-wrap);
+    margin-inline: auto;
+    padding-inline: var(--sc-gutter);
+    padding-block: 28px var(--sc-space-9);
+  }
+
+  .sc-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--sc-space-4);
+    padding-bottom: 14px;
+  }
+  .sc-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: 700 var(--sc-size-sm) / 1 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-head);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  a.sc-brand:hover { background: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+  .sc-brand img, .sc-brand svg { width: 22px; height: 22px; flex: none; }
+
+  /* Dokumentleiste: Kennung, Ausgabe, Betrieb ... als dt/dd oder span/b */
+  .sc-docbar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    margin: 0;
+    border-top: var(--sc-rule-heavy) solid var(--sc-rule);
+    border-bottom: var(--sc-rule-thin) solid var(--sc-rule);
+    font: 400 var(--sc-size-xs) / 1.4 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-label);
+    text-transform: uppercase;
+  }
+  .sc-docbar > div { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 8px 0; }
+  .sc-docbar dt, .sc-docbar span { color: var(--sc-muted); }
+  .sc-docbar dd { margin: 0; }
+
+  /* Startseiten-Titel: links groß, rechts der Vorspann unten bündig */
+  .sc-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(24px, 4vw, 56px);
+    padding-block: clamp(40px, 7vw, var(--sc-space-10)) var(--sc-space-8);
+    border-bottom: var(--sc-rule-thin) solid var(--sc-rule);
+  }
+  .sc-hero > h1 { margin: 0; }
+  .sc-hero > .sc-lede, .sc-hero > .sc-hero-aside { align-self: end; }
+  .sc-hero-aside { display: grid; gap: var(--sc-space-6); justify-items: start; }
+
+  /* Unterseiten-Titel: starke Linie oben, Titel und Hinweis untereinander */
+  .sc-head {
+    display: grid;
+    gap: 14px;
+    padding-block: clamp(32px, 6vw, 64px) var(--sc-space-6);
+    border-top: var(--sc-rule-heavy) solid var(--sc-rule);
+  }
+  .sc-head > .sc-lede { max-width: 52ch; }
+
+  /* Abschnitt: Label links (3 Teile), Inhalt rechts (9 Teile) */
+  .sc-section {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: clamp(16px, 3vw, 40px);
+    padding-block: var(--sc-section-pad);
+    border-bottom: var(--sc-rule-thin) solid var(--sc-hair);
+  }
+  .sc-section > h2 {
+    margin: 0;
+    font: 700 var(--sc-size-sm) / var(--sc-lead-tight) var(--sc-font-mono);
+    letter-spacing: var(--sc-track-head);
+    text-transform: uppercase;
+  }
+  .sc-section > h2 > span { display: block; margin-top: 4px; color: var(--sc-muted); font-weight: 400; }
+  .sc-section-body { display: flex; flex-direction: column; gap: var(--sc-space-4); min-width: 0; }
+
+  /* Block ohne Seitenspalte, z. B. Status-Panels */
+  .sc-block { display: grid; gap: var(--sc-space-3); padding-top: var(--sc-section-pad); }
+  .sc-block > h2 {
+    margin: 0;
+    font: 700 var(--sc-size-sm) / var(--sc-lead-tight) var(--sc-font-mono);
+    letter-spacing: var(--sc-track-head);
+    text-transform: uppercase;
+  }
+
+  .sc-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--sc-space-3);
+    margin-top: -1px;
+    padding-top: 18px;
+    border-top: var(--sc-rule-heavy) solid var(--sc-rule);
+    font: 400 var(--sc-size-xs) / 1.4 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-label);
+    text-transform: uppercase;
+    color: var(--sc-muted);
+  }
+  .sc-foot nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .sc-foot a { color: var(--sc-ink); text-decoration: none; white-space: nowrap; }
+  .sc-foot a:hover { background: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+
+  /* Allgemeine Helfer für Abstände ohne eigene Klasse */
+  .sc-stack { display: flex; flex-direction: column; gap: var(--sc-gap, var(--sc-space-4)); }
+  .sc-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sc-gap, var(--sc-space-3)); }
+  .sc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--sc-grid-min, 240px), 1fr));
+    gap: var(--sc-gap, var(--sc-space-6));
+  }
+
+  @media (max-width: 760px) {
+    .sc-hero, .sc-section { grid-template-columns: minmax(0, 1fr); }
+    .sc-desktop-only { display: none !important; }
+  }
+  @media (min-width: 761px) {
+    .sc-mobile-only { display: none !important; }
+  }
+}
+
+/* ---- src/components/button.css ---- */
+/* Buttons und Links. Eckig, Linie statt Schatten, Mono-Versalien.
+   Hover füllt mit Tinte (Buttons) oder mit dem kräftigen Marker (Links). */
+@layer sc.components {
+  .sc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 11px 16px;
+    background: transparent;
+    color: var(--sc-ink);
+    border: var(--sc-rule-control) solid var(--sc-rule);
+    border-radius: var(--sc-radius);
+    font: 500 var(--sc-size-sm) / 1 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-label);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .sc-btn:hover { background: var(--sc-ink); border-color: var(--sc-ink); color: var(--sc-paper); }
+
+  .sc-btn--primary { background: var(--sc-mark-strong); border-color: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+  .sc-btn--primary:hover { background: var(--sc-ink); border-color: var(--sc-ink); color: var(--sc-paper); }
+
+  .sc-btn--danger { color: var(--sc-down); border-color: var(--sc-down); }
+  .sc-btn--danger:hover { background: var(--sc-down); border-color: var(--sc-down); color: var(--sc-paper); }
+
+  .sc-btn--quiet { border-color: transparent; padding-inline: 8px; }
+  .sc-btn--quiet:hover { background: var(--sc-mark-strong); border-color: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+
+  .sc-btn--sm { padding: 7px 10px; font-size: var(--sc-size-xs); }
+  .sc-btn--lg { padding: 15px 18px; }
+  .sc-btn--block { display: flex; width: 100%; }
+
+  .sc-btn:disabled, .sc-btn[aria-disabled="true"] {
+    background: transparent;
+    border-color: var(--sc-hair);
+    color: var(--sc-muted);
+    cursor: not-allowed;
+  }
+
+  /* Gruppe von Aktionen (CTA) */
+  .sc-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  /* Hervorgehobener Link: Unterstrich im Marker */
+  .sc-link {
+    color: var(--sc-ink);
+    text-decoration: none;
+    border-bottom: 2px solid var(--sc-mark);
+  }
+  /* Ruhiger Link: Unterstrich in Textfarbe, z. B. für Hostnamen und Fußnoten */
+  .sc-link--quiet { border-bottom: 1px solid currentColor; }
+  .sc-link:hover { background: var(--sc-mark-strong); border-color: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+
+  /* Button, der wie ein Link aussieht */
+  button.sc-link {
+    padding: 0;
+    background: none;
+    border-width: 0 0 2px;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+}
+
+/* ---- src/components/form.css ---- */
+/* Formulare. Feldränder in --sc-muted, weil Haarlinien die 3:1 für Bedienelemente
+   nicht schaffen (docs/entscheidungen/0004-kontrast.md). Fokus: Rand in Tinte plus Outline. */
+@layer sc.components {
+  .sc-field { display: grid; align-content: start; gap: 6px; min-width: 0; }
+  .sc-field > label, .sc-field-label {
+    font: 500 var(--sc-size-xs) / 1.4 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-label);
+    text-transform: uppercase;
+  }
+  .sc-hint { font-size: var(--sc-size-sm); color: var(--sc-muted); }
+  .sc-error { font-size: var(--sc-size-sm); color: var(--sc-down); }
+
+  .sc-input, .sc-select, .sc-textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    background: transparent;
+    color: var(--sc-ink);
+    border: var(--sc-rule-thin) solid var(--sc-muted);
+    border-radius: var(--sc-radius);
+    font: 400 15px / 1.4 var(--sc-font-body);
+  }
+  .sc-input::placeholder, .sc-textarea::placeholder { color: var(--sc-muted); opacity: 1; }
+  .sc-input:focus-visible, .sc-select:focus-visible, .sc-textarea:focus-visible { border-color: var(--sc-ink); }
+  .sc-input:disabled, .sc-select:disabled, .sc-textarea:disabled { color: var(--sc-muted); border-color: var(--sc-hair); cursor: not-allowed; }
+  .sc-input[aria-invalid="true"], .sc-select[aria-invalid="true"], .sc-textarea[aria-invalid="true"] { border-color: var(--sc-down); }
+
+  /* Eingaben für Maschinen-Werte (URLs, Hosts, Schlüssel) in Mono */
+  .sc-input--mono { font-family: var(--sc-font-mono); }
+  /* Hauptfeld einer Seite, z. B. URL-Eingabe: starke Linie oben wie ein Tabellenkopf */
+  .sc-input--lead { padding-block: 13px; border-top: var(--sc-rule-heavy) solid var(--sc-rule); }
+
+  .sc-textarea { min-height: 7rem; resize: vertical; line-height: var(--sc-lead-body); }
+
+  /* Die Optionsliste zeichnet der Browser: ohne feste Farben steht helle Schrift auf hellem Grund. */
+  .sc-select, .sc-select option { background-color: var(--sc-paper); color: var(--sc-ink); }
+  .sc-select {
+    appearance: none;
+    padding-right: 36px;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: right 18px center, right 13px center;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
+
+  /* Checkbox und Radio: Quadrat, gefüllt mit dem kräftigen Marker */
+  .sc-check { display: inline-flex; align-items: flex-start; gap: 10px; cursor: pointer; line-height: var(--sc-lead-body); }
+  .sc-check input {
+    appearance: none;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 3px 0 0;
+    border: var(--sc-rule-control) solid var(--sc-ink);
+    border-radius: var(--sc-radius);
+    background: transparent;
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+  }
+  .sc-check input::before { content: ""; width: 10px; height: 10px; background: var(--sc-mark-ink); transform: scale(0); }
+  .sc-check input:checked { background: var(--sc-mark-strong); border-color: var(--sc-mark-strong); }
+  .sc-check input:checked::before { transform: scale(1); }
+  .sc-check input[type="checkbox"]:checked::before { clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%); }
+  .sc-check input[type="radio"]::before { width: 8px; height: 8px; }
+  .sc-check input:disabled { border-color: var(--sc-hair); cursor: not-allowed; }
+  .sc-check:has(input:disabled) { color: var(--sc-muted); cursor: not-allowed; }
+
+  /* Schalter (an/aus): eckig, Schieber springt nach rechts */
+  .sc-toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+  .sc-toggle input {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 22px;
+    margin: 0;
+    border: var(--sc-rule-control) solid var(--sc-ink);
+    border-radius: var(--sc-radius);
+    background: transparent;
+    cursor: pointer;
+  }
+  .sc-toggle input::before {
+    content: "";
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    width: 13px;
+    background: var(--sc-ink);
+    transition: transform var(--sc-duration) var(--sc-ease);
+  }
+  .sc-toggle input:checked { background: var(--sc-mark-strong); border-color: var(--sc-mark-strong); }
+  .sc-toggle input:checked::before { background: var(--sc-mark-ink); transform: translateX(18px); }
+
+  /* Umschalter mit 2 bis 4 Optionen (Sprache, Format): Radios in einem Rahmen */
+  .sc-segmented {
+    display: inline-grid;
+    align-self: start;
+    justify-self: start;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    border: var(--sc-rule-control) solid var(--sc-rule);
+    font: 500 var(--sc-size-xs) / 1 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-head);
+    text-transform: uppercase;
+  }
+  .sc-segmented label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 12px;
+    color: var(--sc-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .sc-segmented input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .sc-segmented label:has(input:checked) { background: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+  .sc-segmented label:has(input:focus-visible) { outline: var(--sc-focus-width) solid var(--sc-ink); outline-offset: var(--sc-focus-offset); }
+
+  /* Gruppe von Feldern */
+  .sc-fieldset { display: grid; gap: var(--sc-space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
+  .sc-fieldset > legend {
+    padding: 0 0 var(--sc-space-2);
+    font: 700 var(--sc-size-sm) / var(--sc-lead-tight) var(--sc-font-mono);
+    letter-spacing: var(--sc-track-head);
+    text-transform: uppercase;
+  }
+  .sc-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--sc-space-3); }
+
+  /* Feld und Button verbunden, z. B. Suche oder URL mit "Laden" */
+  .sc-input-group { display: flex; min-width: 0; }
+  .sc-input-group > .sc-input { flex: 1 1 auto; }
+  .sc-input-group > .sc-btn { margin-left: -1px; }
+  /* Suchfeld: Lupe als Maske, färbt sich mit dem Schema */
+  .sc-search { position: relative; display: block; min-width: 0; flex: 1 1 auto; }
+  .sc-search::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 14px;
+    height: 14px;
+    background: var(--sc-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Ccircle cx='6' cy='6' r='4.6' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M9.4 9.4 13 13' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .sc-search > .sc-input { padding-left: 36px; }
+  .sc-search > .sc-input::-webkit-search-cancel-button { cursor: pointer; }
+
+  /* Schieberegler: Linie in Tinte, Griff als Quadrat im Marker */
+  .sc-range { width: 100%; height: 22px; margin: 0; background: transparent; appearance: none; cursor: pointer; }
+  .sc-range::-webkit-slider-runnable-track { height: 2px; background: var(--sc-ink); }
+  .sc-range::-moz-range-track { height: 2px; background: var(--sc-ink); }
+  .sc-range::-moz-range-progress { height: 4px; background: var(--sc-mark); }
+  .sc-range::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -7px; background: var(--sc-mark-strong); border: 0; border-radius: 0; }
+  .sc-range::-moz-range-thumb { width: 16px; height: 16px; background: var(--sc-mark-strong); border: 0; border-radius: 0; }
+  .sc-range:focus-visible { outline-offset: 4px; }
+  .sc-range:disabled { opacity: 0.45; cursor: not-allowed; }
+  .sc-range-value { font: 500 var(--sc-size-xs) / 1 var(--sc-font-mono); font-variant-numeric: tabular-nums; }
+
+  /* Datum, Zeit, Zahl, Farbe: Kalender- und Uhrsymbole folgen dem Farbschema über color-scheme */
+  .sc-input[type="color"] { width: 56px; height: 45px; padding: 4px; cursor: pointer; }
+}
+
+/* ---- src/components/table.css ---- */
+/* Spezifikationstabelle wie "Dienste" auf spacy.cloud: Kopf in Mono-Versalien über einer
+   Tintenlinie, Zeilen durch Haarlinien getrennt, keine Zebrastreifen, keine Rahmen. */
+@layer sc.components {
+  .sc-table-wrap { overflow-x: auto; min-width: 0; }
+  .sc-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .sc-table-wrap > .sc-table { min-width: 560px; }
+  .sc-table caption { text-align: left; padding-bottom: var(--sc-space-3); }
+  .sc-table th {
+    padding: 0 16px 10px 0;
+    border-bottom: var(--sc-rule-thin) solid var(--sc-rule);
+    color: var(--sc-muted);
+    font: 500 var(--sc-size-2xs) / var(--sc-lead-tight) var(--sc-font-mono);
+    letter-spacing: var(--sc-track-head);
+    text-align: left;
+    text-transform: uppercase;
+    vertical-align: bottom;
+  }
+  .sc-table td { padding: 16px 16px 16px 0; border-bottom: var(--sc-rule-thin) solid var(--sc-hair); vertical-align: top; }
+  .sc-table tbody tr:last-child td { border-bottom: 0; }
+  .sc-table--compact td { padding-block: 9px; }
+
+  /* Name in der ersten Spalte, darunter eine Zeile Beschreibung */
+  .sc-table .sc-name small, .sc-name > small {
+    display: block;
+    margin-top: 4px;
+    color: var(--sc-muted);
+    font: 400 14px / 1.45 var(--sc-font-body);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .sc-name a { text-decoration: none; border-bottom: 2px solid var(--sc-mark); }
+  .sc-name a:hover { background: var(--sc-mark-strong); border-color: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+
+  /* Hostnamen, Pfade, IDs */
+  .sc-host { font-family: var(--sc-font-mono); font-size: 13.5px; white-space: nowrap; }
+  .sc-host a { text-decoration: none; border-bottom: 1px solid currentColor; }
+  .sc-host a:hover { background: var(--sc-mark-strong); border-color: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+
+  /* Zahlen rechtsbündig und gleich breit */
+  .sc-num { text-align: right; font-variant-numeric: tabular-nums; }
+  .sc-table th.sc-num { text-align: right; }
+
+  /* Sortierbare Spalten: Button im th, Richtung über aria-sort am th */
+  .sc-table th > button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+  }
+  .sc-table th > button::after { content: "↕"; opacity: 0.5; }
+  .sc-table th[aria-sort="ascending"] > button::after { content: "↑"; opacity: 1; }
+  .sc-table th[aria-sort="descending"] > button::after { content: "↓"; opacity: 1; }
+  .sc-table th[aria-sort] { color: var(--sc-ink); }
+  .sc-table th > button:hover { color: var(--sc-ink); }
+
+  /* Ausgewählte Zeile, z. B. mit Checkbox in der ersten Spalte */
+  .sc-table tr[aria-selected="true"] td { background: var(--sc-mark-wash); }
+  .sc-table td:has(> .sc-check), .sc-table th:has(> .sc-check) { width: 1%; }
+}
+
+/* ---- src/components/status.css ---- */
+/* Statusanzeigen. Statusfarben sind vom violetten Marker getrennt: Violett heißt
+   "beachten", nie "läuft" oder "kaputt". Farbe nie allein: immer ein Wort daneben. */
+@layer sc.components {
+  /* Quadrat plus Wort, z. B. ONLINE */
+  .sc-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 var(--sc-size-xs) / 1 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-label);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .sc-dot::before { content: ""; flex: none; width: 8px; height: 8px; background: var(--sc-ok); }
+  .sc-dot--warn::before { background: var(--sc-warn); }
+  .sc-dot--warn { color: var(--sc-warn-text); }
+  .sc-dot--down::before { background: var(--sc-down); }
+  .sc-dot--down { color: var(--sc-down); }
+  /* Intern, pausiert, unbekannt: leeres Quadrat */
+  .sc-dot--off { color: var(--sc-muted); }
+  .sc-dot--off::before { background: transparent; border: var(--sc-rule-control) solid var(--sc-muted); }
+
+  /* Gesamtstatus oben auf einer Seite */
+  .sc-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    background: var(--sc-panel);
+    border: var(--sc-rule-control) solid var(--sc-rule);
+  }
+  .sc-banner::before { content: ""; flex: none; width: 12px; height: 12px; background: var(--sc-none); }
+  .sc-banner strong { font-size: 1.05rem; font-weight: 500; }
+  .sc-banner time, .sc-banner .sc-banner-meta {
+    margin-left: auto;
+    color: var(--sc-muted);
+    font: 400 12.5px / 1.3 var(--sc-font-mono);
+    white-space: nowrap;
+  }
+  .sc-banner--ok::before { background: var(--sc-ok); }
+  .sc-banner--warn { border-color: var(--sc-warn); }
+  .sc-banner--warn::before { background: var(--sc-warn); }
+  .sc-banner--down { border-color: var(--sc-down); }
+  .sc-banner--down::before { background: var(--sc-down); }
+
+  /* Verlaufsbalken, ein Kästchen pro Tag (Standard 60). Zustände per Klasse am <i>. */
+  .sc-bars {
+    display: grid;
+    grid-template-columns: repeat(var(--sc-bars, 60), minmax(0, 1fr));
+    gap: 2px;
+    height: 30px;
+  }
+  .sc-bars > * { display: block; background: var(--sc-none); }
+  .sc-bars > .is-ok { background: var(--sc-ok); }
+  .sc-bars > .is-warn { background: var(--sc-warn); }
+  .sc-bars > .is-down { background: var(--sc-down); }
+  .sc-scale {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--sc-muted);
+    font: 400 11.5px / 1 var(--sc-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sc-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--sc-muted); font: 400 var(--sc-size-xs) / 1 var(--sc-font-mono); }
+  .sc-legend > span::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    vertical-align: -1px;
+    background: var(--sc-none);
+  }
+  .sc-legend > .is-ok::before { background: var(--sc-ok); }
+  .sc-legend > .is-warn::before { background: var(--sc-warn); }
+  .sc-legend > .is-down::before { background: var(--sc-down); }
+
+  /* Protokoll: Zeit links, Eintrag rechts */
+  .sc-log { list-style: none; margin: 0; padding: 0; }
+  .sc-log > li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 4px 18px; padding: 16px 0; }
+  .sc-log > li + li { border-top: var(--sc-rule-thin) solid var(--sc-hair); }
+  .sc-log time { color: var(--sc-muted); font: 400 var(--sc-size-sm) / 1.5 var(--sc-font-mono); font-variant-numeric: tabular-nums; }
+  .sc-log strong { display: block; margin-bottom: 2px; font-weight: 500; }
+  .sc-log li > div > span { color: var(--sc-muted); font-size: var(--sc-size-md-sm); line-height: var(--sc-lead-body); }
+
+  @media (max-width: 560px) {
+    .sc-log > li { grid-template-columns: minmax(0, 1fr); }
+    .sc-bars { gap: 1px; }
+  }
+}
+
+/* ---- src/components/feedback.css ---- */
+/* Hinweise, Tags, Fortschritt. Ein Hinweis ist eine Linie am linken Rand, keine bunte Box. */
+@layer sc.components {
+  .sc-notice {
+    padding: 2px 0 2px 12px;
+    border-left: var(--sc-rule-heavy) solid var(--sc-rule);
+    color: var(--sc-muted);
+    font-size: var(--sc-size-md-sm);
+    line-height: var(--sc-lead-body);
+  }
+  .sc-notice strong { color: var(--sc-ink); font-weight: 500; }
+  /* Wichtiger Hinweis, z. B. im Impressum: Marker-Linie und ein Hauch Violett */
+  .sc-notice--mark {
+    padding: 12px 16px;
+    border-left: 4px solid var(--sc-mark);
+    background: var(--sc-mark-wash);
+    color: var(--sc-ink);
+  }
+  .sc-notice--warn { border-left-color: var(--sc-warn); color: var(--sc-warn-text); }
+  .sc-notice--down { border-left-color: var(--sc-down); color: var(--sc-down); }
+
+  .sc-tag {
+    display: inline-block;
+    padding: 3px 6px;
+    border: var(--sc-rule-thin) solid var(--sc-hair);
+    color: var(--sc-muted);
+    font: 500 var(--sc-size-2xs) / 1 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-label);
+    text-transform: uppercase;
+    vertical-align: 2px;
+    white-space: nowrap;
+  }
+  .sc-tag--mark { background: var(--sc-mark-strong); border-color: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+  .sc-tag--ink { border-color: var(--sc-ink); color: var(--sc-ink); }
+
+  /* Fortschritt: native <progress> oder div mit --sc-progress (0 bis 1) */
+  .sc-progress {
+    display: block;
+    width: 100%;
+    height: 8px;
+    appearance: none;
+    border: 0;
+    background: var(--sc-none);
+    color: var(--sc-mark);
+  }
+  .sc-progress::-webkit-progress-bar { background: var(--sc-none); }
+  .sc-progress::-webkit-progress-value { background: var(--sc-mark); }
+  .sc-progress::-moz-progress-bar { background: var(--sc-mark); }
+  div.sc-progress { background: linear-gradient(var(--sc-mark), var(--sc-mark)) no-repeat 0 0 / calc(var(--sc-progress, 0) * 100%) 100%, var(--sc-none); }
+
+  /* Ladeanzeige: drei Quadrate, die nacheinander aufleuchten */
+  .sc-loader { display: inline-flex; gap: 4px; }
+  .sc-loader::before, .sc-loader::after, .sc-loader > i {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+    animation: sc-blink 1s steps(1) infinite;
+  }
+  .sc-loader > i { animation-delay: 0.33s; }
+  .sc-loader::after { animation-delay: 0.66s; }
+  @keyframes sc-blink { 50% { opacity: 0.2; } }
+
+  /* Tastenkürzel */
+  kbd, .sc-kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border: var(--sc-rule-thin) solid var(--sc-muted);
+    border-bottom-width: 2px;
+    font: 500 0.85em / 1.3 var(--sc-font-mono);
+  }
+
+  /* Zähler an Reitern, Buttons, Menüpunkten */
+  .sc-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    background: var(--sc-mark-strong);
+    color: var(--sc-mark-ink);
+    font: 700 var(--sc-size-2xs) / 1 var(--sc-font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    vertical-align: 1px;
+  }
+  .sc-count--muted { background: var(--sc-none); color: var(--sc-ink); }
+
+  /* Toast: kurze Rückmeldung unten rechts. Container mit aria-live in die Seite setzen. */
+  .sc-toasts {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 100;
+    display: grid;
+    gap: 10px;
+    width: min(380px, calc(100vw - 32px));
+  }
+  .sc-toast {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 12px 14px;
+    background: var(--sc-panel);
+    border: var(--sc-rule-control) solid var(--sc-rule);
+    border-left: 6px solid var(--sc-ink);
+    animation: sc-toast-in var(--sc-duration) var(--sc-ease);
+  }
+  .sc-toast strong { font: 700 var(--sc-size-xs) / 1.4 var(--sc-font-mono); letter-spacing: var(--sc-track-head); text-transform: uppercase; }
+  .sc-toast p { grid-column: 1; margin: 0; color: var(--sc-muted); font-size: var(--sc-size-md-sm); line-height: 1.45; }
+  .sc-toast > button { grid-column: 2; grid-row: 1 / span 2; align-self: start; padding: 2px 6px; background: none; border: 0; color: var(--sc-muted); font: 400 18px / 1 var(--sc-font-mono); cursor: pointer; }
+  .sc-toast > button:hover { color: var(--sc-ink); }
+  .sc-toast--ok { border-left-color: var(--sc-ok); }
+  .sc-toast--warn { border-left-color: var(--sc-warn); }
+  .sc-toast--down { border-left-color: var(--sc-down); }
+  .sc-toast--mark { border-left-color: var(--sc-mark); }
+  @keyframes sc-toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+  /* Tooltip: Hilfetext bei Hover und Fokus. Für Inhalte, die man nicht unbedingt braucht. */
+  .sc-tip { position: relative; display: inline-flex; }
+  .sc-tip-body {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    z-index: 50;
+    width: max-content;
+    max-width: 260px;
+    padding: 7px 10px;
+    background: var(--sc-ink);
+    color: var(--sc-paper);
+    font: 400 var(--sc-size-xs) / 1.4 var(--sc-font-body);
+    letter-spacing: 0;
+    text-transform: none;
+    transform: translateX(-50%);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--sc-duration) var(--sc-ease);
+    pointer-events: none;
+  }
+  .sc-tip:hover > .sc-tip-body, .sc-tip:focus-within > .sc-tip-body { visibility: visible; opacity: 1; }
+  .sc-tip-trigger {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    background: none;
+    border: var(--sc-rule-thin) solid var(--sc-muted);
+    color: var(--sc-muted);
+    font: 700 11px / 1 var(--sc-font-mono);
+    cursor: help;
+  }
+
+  /* Leerer Zustand: was fehlt und wie man es füllt */
+  .sc-empty {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 40px 20px;
+    text-align: center;
+    border: var(--sc-rule-thin) dashed var(--sc-hair);
+  }
+  .sc-empty > strong { font: 700 var(--sc-size-sm) / var(--sc-lead-tight) var(--sc-font-mono); letter-spacing: var(--sc-track-head); text-transform: uppercase; }
+  .sc-empty > p { max-width: 44ch; margin: 0; color: var(--sc-muted); font-size: var(--sc-size-md-sm); }
+
+  /* Platzhalter beim Laden */
+  .sc-skeleton { display: block; height: 1em; background: var(--sc-none); animation: sc-pulse 1.4s ease-in-out infinite; }
+  .sc-skeleton--text { height: 0.8em; margin-block: 0.35em; }
+  .sc-skeleton--block { height: auto; aspect-ratio: var(--sc-ratio, 16 / 10); }
+  @keyframes sc-pulse { 50% { opacity: 0.45; } }
+}
+
+/* ---- src/components/data.css ---- */
+/* Bausteine für Projekt- und Produktseiten: Kennzahlen, nummerierte Merkmale,
+   Spezifikationsliste, Versprechen, Schlussblock. Alles bleibt im Datenblatt-Raster. */
+@layer sc.components {
+  /* Kennzahlenleiste, 4 Spalten, unter 760px 2 */
+  .sc-figures { display: grid; grid-template-columns: repeat(var(--sc-figures, 4), minmax(0, 1fr)); border-bottom: var(--sc-rule-thin) solid var(--sc-rule); }
+  .sc-figures > div { display: grid; gap: 6px; padding: 22px 16px 22px 0; }
+  .sc-figures > div + div { padding-left: 16px; border-left: var(--sc-rule-thin) solid var(--sc-hair); }
+  .sc-figures strong {
+    font-family: var(--sc-font-display);
+    font-stretch: 125%;
+    font-weight: 800;
+    font-size: var(--sc-size-figure);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .sc-figures span {
+    color: var(--sc-muted);
+    font: 400 var(--sc-size-xs) / 1.4 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-label);
+    text-transform: uppercase;
+  }
+
+  /* Nummerierte Merkmale: 01, 02, ... links in Mono */
+  .sc-features { list-style: none; margin: 0; padding: 0; counter-reset: sc-feature; }
+  .sc-features > li {
+    display: grid;
+    grid-template-columns: 3.5ch minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: var(--sc-rule-thin) solid var(--sc-hair);
+    counter-increment: sc-feature;
+  }
+  .sc-features > li::before {
+    content: counter(sc-feature, decimal-leading-zero);
+    color: var(--sc-muted);
+    font: 500 var(--sc-size-xs) / 1.9 var(--sc-font-mono);
+  }
+  .sc-features > li:first-child { padding-top: 0; }
+  .sc-features > li:last-child { border-bottom: 0; }
+  .sc-features h3 {
+    margin: 0 0 4px;
+    font-family: var(--sc-font-display);
+    font-stretch: 112%;
+    font-weight: 700;
+    font-size: var(--sc-size-name);
+    text-transform: uppercase;
+  }
+  .sc-features p { margin: 0; color: var(--sc-muted); line-height: var(--sc-lead-body); }
+
+  /* Spezifikationen: Begriff links, Wert rechts in Mono, gepunktete Linie dazwischen */
+  .sc-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 32px; margin: 0; }
+  .sc-specs > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: var(--sc-rule-thin) dotted var(--sc-hair); }
+  .sc-specs dt { color: var(--sc-muted); }
+  .sc-specs dd { margin: 0; font-family: var(--sc-font-mono); font-size: 14px; text-align: right; }
+
+  /* Versprechen: Marker-Linie oben, kurzer Titel, ein Satz */
+  .sc-promises { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .sc-promises > li { display: grid; gap: 6px; padding: 18px 18px 18px 0; border-top: var(--sc-rule-heavy) solid var(--sc-mark); line-height: var(--sc-lead-body); }
+  .sc-promises > li + li { padding-left: 18px; }
+  .sc-promises strong { font-family: var(--sc-font-display); font-stretch: 112%; font-weight: 700; text-transform: uppercase; }
+
+  /* Schlussblock mit Frage und Aktion */
+  .sc-closing { display: grid; gap: 18px; justify-items: start; padding-block: 48px; }
+  .sc-closing > h2 { margin: 0; }
+
+  /* Fläche für Inhalte, die zusammengehören (statt Karten mit Schatten) */
+  .sc-panel { border-top: var(--sc-rule-thin) solid var(--sc-rule); border-bottom: var(--sc-rule-thin) solid var(--sc-rule); }
+  .sc-panel > * + * { border-top: var(--sc-rule-thin) solid var(--sc-hair); }
+  .sc-panel > * { padding-block: 16px; }
+
+  /* Zeile in Listen: Bild/Icon, Text, Aktionen */
+  .sc-row { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .sc-row > .sc-row-main { flex: 1 1 auto; min-width: 0; }
+  .sc-row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--sc-font-display); font-weight: 700; line-height: var(--sc-lead-tight); }
+
+  @media (max-width: 760px) {
+    .sc-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sc-figures > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .sc-promises > li + li { padding-left: 0; }
+  }
+
+  /* Kacheln statt Karten: Linie oben, kein Schatten, ganze Fläche klickbar wenn ein Link drin ist */
+  .sc-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--sc-tile-min, 240px), 1fr)); gap: var(--sc-space-6) var(--sc-space-6); margin: 0; padding: 0; list-style: none; }
+  .sc-tile { position: relative; display: grid; align-content: start; gap: 8px; padding-top: 14px; border-top: var(--sc-rule-heavy) solid var(--sc-rule); }
+  .sc-tile > img { width: 100%; aspect-ratio: var(--sc-ratio, 16 / 10); object-fit: cover; margin-bottom: 4px; }
+  .sc-tile h3 { margin: 0; font-family: var(--sc-font-display); font-stretch: 112%; font-weight: 700; font-size: var(--sc-size-name); line-height: var(--sc-lead-tight); text-transform: uppercase; }
+  .sc-tile p { margin: 0; color: var(--sc-muted); font-size: var(--sc-size-md-sm); line-height: var(--sc-lead-body); }
+  .sc-tile-meta { color: var(--sc-muted); font: 400 var(--sc-size-xs) / 1.4 var(--sc-font-mono); letter-spacing: var(--sc-track-label); text-transform: uppercase; }
+  .sc-tile a { color: inherit; text-decoration: none; }
+  .sc-tile a::after { content: ""; position: absolute; inset: 0; }
+  .sc-tile:has(a:hover) { border-top-color: var(--sc-mark); }
+  .sc-tile:has(a:hover) h3 { text-decoration: underline 2px var(--sc-mark); text-underline-offset: 4px; }
+  .sc-tile:has(a:focus-visible) { outline: var(--sc-focus-width) solid var(--sc-ink); outline-offset: var(--sc-focus-offset); }
+  .sc-tile a:focus-visible { outline: none; }
+
+  /* Zitat außerhalb von Fließtext */
+  .sc-quote { display: grid; gap: 12px; margin: 0; padding-left: 20px; border-left: 4px solid var(--sc-mark); }
+  .sc-quote > p, .sc-quote > blockquote { margin: 0; font-family: var(--sc-font-display); font-stretch: 112%; font-weight: 700; font-size: clamp(1.3rem, 2.4vw, 1.8rem); line-height: 1.2; text-wrap: balance; }
+  .sc-quote > figcaption, .sc-quote cite { color: var(--sc-muted); font: 400 var(--sc-size-xs) / 1.4 var(--sc-font-mono); font-style: normal; letter-spacing: var(--sc-track-label); text-transform: uppercase; }
+
+  /* Codeblock mit Kopfzeile (Dateiname, Sprache, Kopieren) */
+  .sc-code { margin: 0; background: var(--sc-panel); border: var(--sc-rule-thin) solid var(--sc-hair); border-top: var(--sc-rule-heavy) solid var(--sc-rule); }
+  .sc-code-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 6px 6px 14px;
+    border-bottom: var(--sc-rule-thin) solid var(--sc-hair);
+    color: var(--sc-muted);
+    font: 400 var(--sc-size-xs) / 1.4 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-label);
+    text-transform: uppercase;
+  }
+  .sc-code pre { margin: 0; padding: 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; tab-size: 2; }
+}
+
+/* ---- src/components/media.css ---- */
+/* Bilder, Galerien, Video, Audio, eingebettete Inhalte, Avatare.
+   Player bleiben nativ (<video controls>, <audio controls>): Der Browser bringt Tastatur,
+   Untertitel und Vollbild mit, color-scheme färbt die Steuerung hell oder dunkel ein. */
+@layer sc.components {
+  /* Bild mit festem Seitenverhältnis, beschnitten statt verzerrt */
+  .sc-ratio {
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--sc-ratio, 16 / 10);
+    object-fit: cover;
+    background: var(--sc-none);
+  }
+  .sc-framed { border: var(--sc-rule-thin) solid var(--sc-hair); }
+
+  /* Abbildung mit Bildunterschrift in Mono */
+  .sc-figure { display: grid; gap: 10px; margin: 0; min-width: 0; }
+  .sc-figure > img, .sc-figure > video, .sc-figure > picture img { width: 100%; border: var(--sc-rule-control) solid var(--sc-rule); }
+  .sc-figure > figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--sc-muted);
+    font: 400 var(--sc-size-xs) / 1.4 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-label);
+    text-transform: uppercase;
+  }
+
+  /* Galerie: Kacheln im Raster, Unterschrift unter jedem Bild */
+  .sc-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--sc-gallery-min, 200px), 1fr));
+    gap: var(--sc-space-6) var(--sc-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sc-gallery figure { display: grid; gap: 8px; margin: 0; }
+  .sc-gallery img { width: 100%; aspect-ratio: var(--sc-ratio, 16 / 10); object-fit: cover; background: var(--sc-none); }
+  .sc-gallery figcaption { color: var(--sc-muted); font-size: var(--sc-size-sm); line-height: 1.4; }
+  .sc-gallery a { display: block; outline-offset: 2px; }
+  .sc-gallery a:hover img { outline: var(--sc-rule-heavy) solid var(--sc-mark); outline-offset: -3px; }
+
+  /* Video: Rahmen, Tintenfläche bis zum ersten Bild */
+  .sc-video { display: grid; gap: 10px; margin: 0; }
+  .sc-video video {
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--sc-ratio, 16 / 9);
+    background: #000;
+    border: var(--sc-rule-control) solid var(--sc-rule);
+  }
+  .sc-video figcaption {
+    color: var(--sc-muted);
+    font: 400 var(--sc-size-xs) / 1.4 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-label);
+    text-transform: uppercase;
+  }
+  /* Untertitel im Stil der Seite, soweit der Browser es zulässt */
+  .sc-video video::cue { background: rgb(17 19 21 / 0.85); color: #fff; font-family: var(--sc-font-body); }
+
+  /* Audio: Cover links, Titel und Angaben rechts, Player darunter über die volle Breite */
+  .sc-audio {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px 16px;
+    align-items: center;
+    padding: 16px 0;
+    border-top: var(--sc-rule-thin) solid var(--sc-rule);
+    border-bottom: var(--sc-rule-thin) solid var(--sc-hair);
+  }
+  .sc-audio-cover {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    background: var(--sc-mark);
+    color: var(--sc-mark-ink);
+    font: 700 var(--sc-size-sm) / 1 var(--sc-font-mono);
+  }
+  .sc-audio-title { font-family: var(--sc-font-display); font-stretch: 112%; font-weight: 700; text-transform: uppercase; line-height: var(--sc-lead-tight); }
+  .sc-audio-meta { color: var(--sc-muted); font: 400 var(--sc-size-xs) / 1.5 var(--sc-font-mono); letter-spacing: var(--sc-track-label); text-transform: uppercase; }
+  .sc-audio audio { grid-column: 1 / -1; width: 100%; height: 40px; border: var(--sc-rule-thin) solid var(--sc-muted); }
+  /* Chromium zeichnet sonst eine runde graue Kapsel */
+  .sc-audio audio::-webkit-media-controls-enclosure { border-radius: 0; background: transparent; }
+  .sc-audio audio::-webkit-media-controls-panel { background: transparent; }
+
+  /* Eingebettete Inhalte (Karte, fremdes Video) mit festem Format */
+  .sc-embed {
+    position: relative;
+    aspect-ratio: var(--sc-ratio, 16 / 9);
+    background: var(--sc-panel);
+    border: var(--sc-rule-control) solid var(--sc-rule);
+  }
+  .sc-embed > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  /* Platzhalter vor dem Laden: Fremde Inhalte erst nach einem Klick, sonst gehen Daten raus */
+  .sc-embed-consent {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    padding: 24px;
+    text-align: center;
+    background:
+      repeating-linear-gradient(135deg, transparent 0 11px, var(--sc-hair) 11px 12px),
+      var(--sc-paper);
+  }
+  .sc-embed-consent > p { max-width: 44ch; margin: 0; padding: 8px 12px; background: var(--sc-paper); font-size: var(--sc-size-md-sm); }
+
+  /* Avatar: eckig, Bild oder Initialen */
+  .sc-avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--sc-avatar, 40px);
+    height: var(--sc-avatar, 40px);
+    overflow: hidden;
+    background: var(--sc-mark-strong);
+    color: var(--sc-mark-ink);
+    font: 700 calc(var(--sc-avatar, 40px) * 0.36) / 1 var(--sc-font-mono);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .sc-avatar > img { width: 100%; height: 100%; object-fit: cover; }
+  .sc-avatar--sm { --sc-avatar: 28px; }
+  .sc-avatar--lg { --sc-avatar: 64px; }
+  .sc-avatar--ink { background: var(--sc-ink); color: var(--sc-paper); }
+}
+
+/* ---- src/components/upload.css ---- */
+/* Datei-Upload: Ablagefeld (Drag and Drop) und Dateiliste.
+   Das Ablagefeld funktioniert ohne JavaScript: Das unsichtbare <input type="file"> liegt
+   über der ganzen Fläche und nimmt Klicks und abgelegte Dateien selbst an. JavaScript setzt
+   nur data-dragover für die Optik beim Ziehen (siehe docs/komponenten.md). */
+@layer sc.components {
+  .sc-drop {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 32px 20px;
+    text-align: center;
+    border: var(--sc-rule-control) dashed var(--sc-muted);
+    background: transparent;
+    cursor: pointer;
+  }
+  .sc-drop input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .sc-drop-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 6px;
+    border: var(--sc-rule-control) solid var(--sc-ink);
+    font: 400 22px / 1 var(--sc-font-mono);
+  }
+  .sc-drop-title {
+    font: 700 var(--sc-size-sm) / var(--sc-lead-tight) var(--sc-font-mono);
+    letter-spacing: var(--sc-track-head);
+    text-transform: uppercase;
+  }
+  .sc-drop-hint { color: var(--sc-muted); font-size: var(--sc-size-sm); }
+  .sc-drop-hint u { text-decoration: none; border-bottom: 2px solid var(--sc-mark); color: var(--sc-ink); }
+
+  .sc-drop:hover { border-color: var(--sc-ink); }
+  .sc-drop:has(input:focus-visible) { outline: var(--sc-focus-width) solid var(--sc-ink); outline-offset: var(--sc-focus-offset); }
+  /* Beim Ziehen über dem Feld (data-dragover per JavaScript) */
+  .sc-drop[data-dragover] {
+    border-style: solid;
+    border-color: var(--sc-mark-strong);
+    background: var(--sc-mark-wash);
+  }
+  .sc-drop[data-dragover] .sc-drop-icon { background: var(--sc-mark-strong); border-color: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+  .sc-drop:has(input:disabled) { border-color: var(--sc-hair); color: var(--sc-muted); cursor: not-allowed; }
+  .sc-drop:has(input:disabled) input { cursor: not-allowed; }
+  .sc-drop[aria-invalid="true"] { border-color: var(--sc-down); }
+  .sc-drop--compact { grid-template-columns: auto 1fr; justify-items: start; text-align: left; padding: 14px 16px; gap: 2px 14px; }
+  .sc-drop--compact .sc-drop-icon { grid-row: span 2; margin: 0; }
+
+  /* Einfaches Dateifeld ohne Ablagefläche: Auswahlknopf im Button-Stil */
+  .sc-file {
+    width: 100%;
+    padding: 6px;
+    border: var(--sc-rule-thin) solid var(--sc-muted);
+    color: var(--sc-muted);
+    font: 400 var(--sc-size-sm) / 1.4 var(--sc-font-body);
+  }
+  .sc-file::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 12px;
+    background: transparent;
+    color: var(--sc-ink);
+    border: var(--sc-rule-control) solid var(--sc-rule);
+    border-radius: 0;
+    font: 500 var(--sc-size-xs) / 1 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-label);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .sc-file::file-selector-button:hover { background: var(--sc-ink); color: var(--sc-paper); }
+
+  /* Dateiliste: Name, Größe, Fortschritt, Status, Aktion */
+  .sc-files { list-style: none; margin: 0; padding: 0; border-top: var(--sc-rule-thin) solid var(--sc-rule); }
+  .sc-files > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 12px 0;
+    border-bottom: var(--sc-rule-thin) solid var(--sc-hair);
+  }
+  .sc-files .sc-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--sc-font-mono); font-size: 13.5px; }
+  .sc-files .sc-file-size { color: var(--sc-muted); font: 400 var(--sc-size-xs) / 1 var(--sc-font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sc-files .sc-progress { grid-column: 1 / -1; height: 4px; }
+  .sc-files button { padding: 4px 6px; background: none; border: 0; color: var(--sc-muted); font: 500 var(--sc-size-xs) / 1 var(--sc-font-mono); letter-spacing: var(--sc-track-label); text-transform: uppercase; cursor: pointer; }
+  .sc-files button:hover { background: var(--sc-down); color: var(--sc-paper); }
+}
+
+/* ---- src/components/navigation.css ---- */
+/* Navigation: Reiter, Brotkrumen, Seitenzahlen. Aktiv heißt: Linie im Marker. */
+@layer sc.components {
+  .sc-tabs {
+    display: flex;
+    gap: 0 24px;
+    overflow-x: auto;
+    border-bottom: var(--sc-rule-thin) solid var(--sc-rule);
+    font: 500 var(--sc-size-xs) / 1 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-head);
+    text-transform: uppercase;
+  }
+  .sc-tabs > a, .sc-tabs > button {
+    padding: 12px 0 10px;
+    margin-bottom: -1px;
+    background: none;
+    border: 0;
+    border-bottom: var(--sc-rule-heavy) solid transparent;
+    color: var(--sc-muted);
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .sc-tabs > :hover { color: var(--sc-ink); }
+  .sc-tabs > [aria-current="page"], .sc-tabs > [aria-selected="true"] { color: var(--sc-ink); border-bottom-color: var(--sc-mark); }
+
+  .sc-breadcrumb { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; color: var(--sc-muted); font: 400 var(--sc-size-xs) / 1.4 var(--sc-font-mono); letter-spacing: var(--sc-track-label); text-transform: uppercase; }
+  .sc-breadcrumb li + li::before { content: "/"; margin-right: 6px; }
+  .sc-breadcrumb a { color: var(--sc-ink); text-decoration: none; }
+  .sc-breadcrumb a:hover { background: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+  .sc-breadcrumb [aria-current="page"] { color: var(--sc-muted); }
+
+  .sc-pager { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; font: 500 var(--sc-size-xs) / 1 var(--sc-font-mono); }
+  .sc-pager a, .sc-pager span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    padding: 9px 8px;
+    border: var(--sc-rule-thin) solid var(--sc-hair);
+    color: var(--sc-ink);
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .sc-pager a:hover { border-color: var(--sc-ink); }
+  .sc-pager [aria-current="page"] { background: var(--sc-mark-strong); border-color: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+
+  /* Ausklappbereich, z. B. für Details in Listen */
+  .sc-details { border-top: var(--sc-rule-thin) solid var(--sc-hair); }
+  .sc-details > summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    cursor: pointer;
+    list-style: none;
+    font: 700 var(--sc-size-sm) / var(--sc-lead-tight) var(--sc-font-mono);
+    letter-spacing: var(--sc-track-head);
+    text-transform: uppercase;
+  }
+  .sc-details > summary::-webkit-details-marker { display: none; }
+  .sc-details > summary::after { content: "+"; font-weight: 400; }
+  .sc-details[open] > summary::after { content: "−"; }
+  .sc-details > :not(summary) { padding-bottom: 14px; }
+
+  /* Hauptnavigation in der Kopfzeile. Unter 760px als Menü in <details class="sc-menu">. */
+  .sc-nav { display: flex; flex-wrap: wrap; gap: 4px 22px; font: 500 var(--sc-size-xs) / 1 var(--sc-font-mono); letter-spacing: var(--sc-track-head); text-transform: uppercase; }
+  .sc-nav a { padding: 6px 0 4px; color: var(--sc-ink); text-decoration: none; border-bottom: 2px solid transparent; }
+  .sc-nav a:hover { border-bottom-color: var(--sc-ink); }
+  .sc-nav a[aria-current="page"] { border-bottom-color: var(--sc-mark); }
+
+  /* Aufklappmenü (auch Burger auf dem Handy), ohne JavaScript über <details>.
+     Klappt links bündig auf; .sc-menu--end rechts bündig, z. B. in der Kopfzeile. */
+  .sc-menu { position: relative; display: inline-block; }
+  .sc-menu > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: var(--sc-rule-control) solid var(--sc-rule);
+    font: 500 var(--sc-size-xs) / 1 var(--sc-font-mono);
+    letter-spacing: var(--sc-track-head);
+    text-transform: uppercase;
+    list-style: none;
+    cursor: pointer;
+  }
+  .sc-menu > summary::-webkit-details-marker { display: none; }
+  .sc-menu > summary::after { content: "▾"; font-size: 10px; }
+  .sc-menu[open] > summary { background: var(--sc-ink); color: var(--sc-paper); }
+  .sc-menu-list {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    z-index: 60;
+    display: grid;
+    min-width: 200px;
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+    background: var(--sc-panel);
+    border: var(--sc-rule-control) solid var(--sc-rule);
+    border-top-width: var(--sc-rule-heavy);
+  }
+  .sc-menu--end .sc-menu-list { left: auto; right: 0; }
+  .sc-menu-list a, .sc-menu-list button {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 14px;
+    background: none;
+    border: 0;
+    color: var(--sc-ink);
+    font: 400 var(--sc-size-md-sm) / 1.3 var(--sc-font-body);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .sc-menu-list a:hover, .sc-menu-list button:hover { background: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+  .sc-menu-list [aria-current="page"] { padding-left: 11px; border-left: var(--sc-rule-heavy) solid var(--sc-mark); font-weight: 500; }
+  .sc-menu-list hr { margin: 6px 0; }
+
+  /* Schritte eines Ablaufs: erledigt (is-done), aktuell (aria-current="step"), offen */
+  .sc-steps { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin: 0; padding: 0; list-style: none; counter-reset: sc-step; }
+  .sc-steps > li {
+    display: grid;
+    gap: 6px;
+    padding: 12px 12px 0 0;
+    border-top: var(--sc-rule-heavy) solid var(--sc-hair);
+    color: var(--sc-muted);
+    font-size: var(--sc-size-md-sm);
+    counter-increment: sc-step;
+  }
+  .sc-steps > li::before { content: counter(sc-step, decimal-leading-zero); font: 500 var(--sc-size-xs) / 1 var(--sc-font-mono); }
+  .sc-steps > li.is-done { border-top-color: var(--sc-ink); color: var(--sc-ink); }
+  .sc-steps > li.is-done::before { content: "✓ " counter(sc-step, decimal-leading-zero); }
+  .sc-steps > li[aria-current="step"] { border-top-color: var(--sc-mark); color: var(--sc-ink); font-weight: 500; }
+
+  @media (max-width: 760px) {
+    .sc-steps { grid-auto-flow: row; }
+    .sc-steps > li { padding-bottom: 10px; }
+  }
+}
+
+/* ---- src/components/dialog.css ---- */
+/* Dialog auf Basis von <dialog>. Starke Linie oben wie ein Blatt, abgedunkelter Hintergrund. */
+@layer sc.components {
+  .sc-dialog {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    background: var(--sc-panel);
+    color: var(--sc-ink);
+    border: var(--sc-rule-control) solid var(--sc-rule);
+    border-top-width: var(--sc-rule-heavy);
+    border-radius: var(--sc-radius);
+  }
+  .sc-dialog::backdrop { background: color-mix(in srgb, var(--sc-ink) 45%, transparent); }
+  .sc-dialog-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 18px 20px 12px;
+    border-bottom: var(--sc-rule-thin) solid var(--sc-hair);
+  }
+  .sc-dialog-head h2 { margin: 0; font: 700 var(--sc-size-sm) / var(--sc-lead-tight) var(--sc-font-mono); letter-spacing: var(--sc-track-head); text-transform: uppercase; }
+  .sc-dialog-body { padding: 18px 20px; display: grid; gap: 14px; }
+  .sc-dialog-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 0 20px 20px; }
+}
+
+/* ---- src/components/prose.css ---- */
+/* Gerenderter Markdown-Text (Doku, News, Notizen). Ein Container, keine Klassen im Inhalt.
+   Überschriften folgen der Datenblatt-Logik: h1 Display, h2 Name mit Linie, h3 Label. */
+@layer sc.components {
+  .sc-prose { max-width: var(--sc-measure-wide); font-size: var(--sc-size-text); line-height: var(--sc-lead-text); }
+  .sc-prose > * + * { margin-top: 1em; }
+
+  .sc-prose h1 {
+    font-family: var(--sc-font-display);
+    font-stretch: 125%;
+    font-weight: 800;
+    font-size: var(--sc-size-display-3);
+    line-height: 1;
+    letter-spacing: var(--sc-track-display);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .sc-prose h2 {
+    margin-top: 2em;
+    padding-top: 14px;
+    border-top: var(--sc-rule-thin) solid var(--sc-rule);
+    font-family: var(--sc-font-display);
+    font-stretch: 112%;
+    font-weight: 700;
+    font-size: 1.35rem;
+    line-height: var(--sc-lead-tight);
+    text-transform: uppercase;
+  }
+  .sc-prose h3, .sc-prose h4 {
+    margin-top: 1.6em;
+    font: 700 var(--sc-size-sm) / var(--sc-lead-tight) var(--sc-font-mono);
+    letter-spacing: var(--sc-track-head);
+    text-transform: uppercase;
+  }
+  .sc-prose h4 { color: var(--sc-muted); }
+  .sc-prose h1 + *, .sc-prose h2 + *, .sc-prose h3 + *, .sc-prose h4 + * { margin-top: 0.5em; }
+
+  .sc-prose a { text-decoration: none; border-bottom: 1px solid currentColor; }
+  .sc-prose a:hover { background: var(--sc-mark-strong); border-color: var(--sc-mark-strong); color: var(--sc-mark-ink); }
+
+  .sc-prose ul, .sc-prose ol { padding-left: 1.4em; }
+  .sc-prose li + li { margin-top: 0.3em; }
+  .sc-prose ul > li::marker { content: "■  "; color: var(--sc-mark); font-size: 0.7em; }
+  .sc-prose ol > li::marker { color: var(--sc-muted); font-family: var(--sc-font-mono); font-size: 0.85em; }
+  .sc-prose li > input[type="checkbox"] { accent-color: var(--sc-mark-strong); margin-right: 6px; }
+
+  .sc-prose blockquote { padding-left: 16px; border-left: 4px solid var(--sc-mark); color: var(--sc-muted); }
+
+  .sc-prose :not(pre) > code {
+    padding: 0.1em 0.35em;
+    background: var(--sc-mark-wash);
+    border: var(--sc-rule-thin) solid var(--sc-hair);
+    font-size: 0.88em;
+    overflow-wrap: anywhere;
+  }
+  .sc-prose pre {
+    overflow-x: auto;
+    padding: 14px 16px;
+    background: var(--sc-panel);
+    border: var(--sc-rule-thin) solid var(--sc-hair);
+    border-top: var(--sc-rule-heavy) solid var(--sc-rule);
+    font-size: 0.85em;
+    line-height: 1.55;
+    tab-size: 2;
+  }
+
+  .sc-prose table { display: block; overflow-x: auto; width: 100%; font-size: 15px; }
+  .sc-prose th {
+    padding: 0 16px 8px 0;
+    border-bottom: var(--sc-rule-thin) solid var(--sc-rule);
+    color: var(--sc-muted);
+    font: 500 var(--sc-size-2xs) / var(--sc-lead-tight) var(--sc-font-mono);
+    letter-spacing: var(--sc-track-head);
+    text-align: left;
+    text-transform: uppercase;
+  }
+  .sc-prose td { padding: 10px 16px 10px 0; border-bottom: var(--sc-rule-thin) solid var(--sc-hair); vertical-align: top; }
+
+  .sc-prose hr { margin-block: 2em; border-top: var(--sc-rule-heavy) solid var(--sc-rule); }
+  .sc-prose img { border: var(--sc-rule-thin) solid var(--sc-hair); }
+  .sc-prose details { border-top: var(--sc-rule-thin) solid var(--sc-hair); padding-top: 10px; }
+  .sc-prose summary { cursor: pointer; font: 700 var(--sc-size-sm) / var(--sc-lead-tight) var(--sc-font-mono); letter-spacing: var(--sc-track-head); text-transform: uppercase; }
+}
+
+/* ---- src/utilities.css ---- */
+/* Kleine Helfer. Letzter Layer, gewinnt gegen Komponenten. Bewusst wenige:
+   Abstände regeln .sc-stack und .sc-cluster mit --sc-gap, nicht hundert Klassen. */
+@layer sc.utilities {
+  .sc-visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sc-muted { color: var(--sc-muted); }
+  .sc-ink { color: var(--sc-ink); }
+  .sc-mono { font-family: var(--sc-font-mono); }
+  .sc-upper { text-transform: uppercase; letter-spacing: var(--sc-track-label); }
+  .sc-nowrap { white-space: nowrap; }
+  .sc-tabular { font-variant-numeric: tabular-nums; }
+  .sc-measure { max-width: var(--sc-measure); }
+  .sc-rule-top { border-top: var(--sc-rule-heavy) solid var(--sc-rule); }
+  .sc-hair-top { border-top: var(--sc-rule-thin) solid var(--sc-hair); }
+  .sc-flush { margin: 0; padding: 0; }
+  .sc-push { margin-left: auto; }
+}

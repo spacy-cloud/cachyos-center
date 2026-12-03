@@ -53,7 +53,7 @@ export function SoftwarePage() {
               setSelected(null);
             }}
           >
-            <Tabs.List className="tabs__list" aria-label={t('software.tabs')}>
+            <Tabs.List className="sc-tabs" aria-label={t('software.tabs')}>
               <Tabs.Trigger className="tabs__trigger" value="installed">
                 {t('software.tab.installed')}
               </Tabs.Trigger>

@@ -35,14 +35,14 @@ export function InstalledTab({ selected, onSelect }: { selected: string | null; 
     <div className="list-pane">
       <div className="toolbar">
         <div className="search-field">
-          <label htmlFor={searchId} className="sr-only">
+          <label htmlFor={searchId} className="sc-visually-hidden">
             {t('software.search')}
           </label>
           <Search className="search-field__icon" aria-hidden="true" />
           <input
             id={searchId}
             type="search"
-            className="input"
+            className="sc-input"
             placeholder={t('software.searchInstalledPlaceholder')}
             value={query}
             maxLength={100}
@@ -69,7 +69,7 @@ export function InstalledTab({ selected, onSelect }: { selected: string | null; 
           <EmptyState title={debounced || filter !== 'all' ? t('software.emptyFiltered') : t('software.empty')} />
         ) : (
           <>
-            <p className="muted" aria-live="polite">
+            <p className="sc-muted" aria-live="polite">
               {t('software.range', { from: data.offset + 1, to: data.offset + data.items.length, total: data.total })}
             </p>
             <ul className={`package-list ${page.loading ? 'is-loading' : ''}`} aria-busy={page.loading}>
@@ -82,7 +82,7 @@ export function InstalledTab({ selected, onSelect }: { selected: string | null; 
               <Button size="sm" icon={<ChevronLeft />} disabled={data.offset === 0} onClick={() => setOffset(Math.max(0, data.offset - PAGE_SIZE))}>
                 {t('software.prevPage')}
               </Button>
-              <span className="muted">{fmt.number(Math.floor(data.offset / PAGE_SIZE) + 1)} / {fmt.number(Math.max(1, Math.ceil(data.total / PAGE_SIZE)))}</span>
+              <span className="sc-muted">{fmt.number(Math.floor(data.offset / PAGE_SIZE) + 1)} / {fmt.number(Math.max(1, Math.ceil(data.total / PAGE_SIZE)))}</span>
               <Button size="sm" icon={<ChevronRight />} disabled={data.nextOffset === null} onClick={() => data.nextOffset !== null && setOffset(data.nextOffset)}>
                 {t('software.nextPage')}
               </Button>
