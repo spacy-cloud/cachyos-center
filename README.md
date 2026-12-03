@@ -41,7 +41,7 @@ Details: [Sicherheitsmodell](docs/sicherheitsmodell.md), [Architektur](docs/arch
 ## Installation
 
 ```bash
-git clone https://github.com/Jojo252511/cachyos-center.git
+git clone https://github.com/spacy-cloud/cachyos-center.git
 cd cachyos-center/packaging/arch
 CC_LOCAL_SOURCE=1 makepkg -si
 ```

@@ -7,7 +7,7 @@ Polkit-Agenten in der Sitzung, systemd, WebKitGTK 4.1.
 ## Paket bauen und installieren
 
 ```bash
-git clone https://github.com/Jojo252511/cachyos-center.git
+git clone https://github.com/spacy-cloud/cachyos-center.git
 cd cachyos-center/packaging/arch
 CC_LOCAL_SOURCE=1 makepkg -si
 ```

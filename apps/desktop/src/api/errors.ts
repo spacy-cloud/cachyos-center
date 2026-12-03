@@ -78,7 +78,7 @@ export interface ErrorSpec {
 }
 
 export const DOC_URLS = {
-  project: 'https://github.com/Jojo252511/cachyos-center',
+  project: 'https://github.com/spacy-cloud/cachyos-center',
   cachyosPostInstall: 'https://wiki.cachyos.org/configuration/post_install_setup/',
   archSystemMaintenance: 'https://wiki.archlinux.org/title/System_maintenance',
   archPacman: 'https://wiki.archlinux.org/title/Pacman',

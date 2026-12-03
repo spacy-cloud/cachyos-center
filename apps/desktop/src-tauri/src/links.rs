@@ -14,6 +14,9 @@ const ALLOWED_HOSTS: [&str; 6] = [
     "github.com",
 ];
 
+/// Path of the project repository on GitHub (lower case).
+const PROJECT_REPO: &str = "spacy-cloud/cachyos-center";
+
 /// Only `https://` URLs on the allow-listed hosts; GitHub only for the project repository.
 pub fn validate_url(url: &str) -> AppResult<()> {
     if url.len() > 2048 || url.chars().any(|c| c.is_control() || c.is_whitespace()) {
@@ -34,8 +37,10 @@ pub fn validate_url(url: &str) -> AppResult<()> {
     }
     if host == "github.com" {
         let repo = path.to_ascii_lowercase();
-        if !(repo == "jojo252511/cachyos-center" || repo.starts_with("jojo252511/cachyos-center/"))
-        {
+        let inside_repo = repo
+            .strip_prefix(PROJECT_REPO)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'));
+        if !inside_repo {
             return Err(AppError::invalid(
                 "only the project repository can be opened on GitHub",
             ));
@@ -72,8 +77,9 @@ mod tests {
         for ok in [
             "https://archlinux.org/news/some-news/",
             "https://wiki.cachyos.org/configuration/post_install_setup/",
-            "https://github.com/Jojo252511/cachyos-center",
-            "https://github.com/Jojo252511/cachyos-center/issues",
+            "https://github.com/spacy-cloud/cachyos-center",
+            "https://github.com/spacy-cloud/cachyos-center/issues",
+            "https://github.com/Spacy-Cloud/cachyos-center/blob/main/README.md",
             "https://cachyos.org/blog/2608-august-release/",
         ] {
             validate_url(ok).unwrap();
@@ -85,6 +91,8 @@ mod tests {
             "https://user@archlinux.org/",
             "https://archlinux.org:8443/",
             "https://github.com/someone/else",
+            "https://github.com/spacy-cloud/cachyos-center-evil",
+            "https://github.com/Jojo252511/cachyos-center",
             "file:///etc/passwd",
             "javascript:alert(1)",
             "https://archlinux.org/ news",

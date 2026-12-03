@@ -1,6 +1,6 @@
 [Unit]
 Description=cachyos-center scheduled update check or preparation
-Documentation=https://github.com/Jojo252511/cachyos-center/blob/main/docs/automatische-updates.md
+Documentation=https://github.com/spacy-cloud/cachyos-center/blob/main/docs/automatische-updates.md
 
 [Timer]
 # The schedule of the update window is set by cachyos-center-helper in
