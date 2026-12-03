@@ -1427,6 +1427,13 @@
   outline-offset: calc(-1 * var(--sc-focus-width) - 2px);
 }
 
+/* The framework tabs have no side padding; the inset outline would cover the first and last
+   letter of the label. */
+.sc-tabs > a,
+.sc-tabs > button {
+  padding-inline: 0.375rem;
+}
+
 /* Software ------------------------------------------------------------------- */
 
 .list-pane {
