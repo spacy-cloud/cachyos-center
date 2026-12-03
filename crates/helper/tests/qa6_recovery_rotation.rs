@@ -64,6 +64,7 @@ fn crashed_while_installing(root: &std::path::Path, offset: u64, log: &str) {
                 pacman_log_offset: Some(offset),
                 unit: None,
                 initiator_uid: Some(1000),
+                pacman_log_file: None,
             },
         )
         .unwrap();
@@ -78,10 +79,9 @@ const MANUAL_TX: &str = "[2026-12-03T22:10:00+0100] [PACMAN] Running 'pacman -S 
 [2026-12-03T22:10:03+0100] [ALPM] transaction completed\n";
 
 #[test]
-fn own_transaction_in_rotated_log_is_reconstructed() {
-    // Zusage des PR: nach Rotation (neue Datei kürzer als der Versatz) wird die neue
-    // Datei von vorn gelesen; steht die eigene, vollständige Transaktion darin, ist das
-    // ein Beleg.
+fn own_transaction_in_rotated_log_needs_a_check() {
+    // Nach der Nachprüfung: Ein rotiertes Log ist ohne Exit-Code von pacman kein Beleg,
+    // auch wenn eine vollständige Transaktion darin steht (sie könnte fremd sein).
     let dir = tempfile::tempdir().unwrap();
     crashed_while_installing(
         dir.path(),
@@ -93,12 +93,12 @@ fn own_transaction_in_rotated_log_is_reconstructed() {
     let engine = engine(dir.path());
     engine.recover();
     let op = engine.status(ID).unwrap();
-    assert_eq!(op.state, OperationState::Succeeded, "{op:?}");
-    assert_eq!(op.changes.upgraded, 1);
+    assert_eq!(op.state, OperationState::NeedsAttention, "{op:?}");
+    assert!(op.outcome_unknown);
+    assert!(op.summary.contains("rotated"), "{op:?}");
 }
 
 #[test]
-#[ignore = "Befund (neu durch PR #6): fremde Transaktion im rotierten Log wird als eigener Erfolg gewertet"]
 fn foreign_transaction_in_rotated_log_is_no_evidence_of_success() {
     // Ablauf: Helper stirbt mitten in `Installing` (Stromausfall), nach dem Neustart
     // rotiert logrotate das Log, der Nutzer repariert per Hand (`pacman -S fremd`),
@@ -119,10 +119,9 @@ fn foreign_transaction_in_rotated_log_is_no_evidence_of_success() {
 }
 
 #[test]
-#[ignore = "Befund (vorbestehend): bei abgebrochener eigener und folgender fremder Transaktion gewinnt die fremde"]
 fn interrupted_own_transaction_followed_by_a_manual_one_is_not_a_success() {
     // Ohne Rotation: nach dem Versatz steht die eigene, unvollständige Transaktion, dann
-    // eine vollständige, manuelle. `finish_from_log` nimmt die letzte.
+    // eine vollständige, manuelle. Nur die erste Transaktion gehört zum Vorgang.
     let dir = tempfile::tempdir().unwrap();
     let prefix = "[2026-12-03T21:00:00+0100] [PACMAN] earlier run\n";
     let log = format!(
@@ -138,7 +137,6 @@ fn interrupted_own_transaction_followed_by_a_manual_one_is_not_a_success() {
 }
 
 #[test]
-#[ignore = "Befund (vorbestehend, vom PR nicht behoben): Rotation mitten in der Transaktion ergibt „nichts geändert“"]
 fn rotation_during_the_transaction_is_not_reported_as_nothing_changed() {
     // Die erste Hälfte der eigenen Transaktion (Start) steht im rotierten Log, die zweite
     // Hälfte in der neuen Datei. Es wurde nachweislich etwas geändert.

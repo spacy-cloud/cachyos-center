@@ -298,10 +298,10 @@ pub fn read_tail(path: &Path, max_bytes: u64) -> std::io::Result<String> {
 pub fn read_from(path: &Path, offset: u64) -> std::io::Result<(String, u64)> {
     let mut file = std::fs::File::open(path)?;
     let len = file.metadata()?.len();
-    // Shorter than the offset: the log was rotated (logrotate) or truncated. Everything in the
-    // new file was written after the offset was taken, so it is read from the start; otherwise
-    // a transaction right after a rotation would be missed.
-    let offset = if len < offset { 0 } else { offset };
+    if len < offset {
+        // Log was rotated or truncated; see [`read_since`] for evaluations that need to know.
+        return Ok((String::new(), len));
+    }
     file.seek(SeekFrom::Start(offset))?;
     let mut buf = Vec::new();
     file.take(MAX_READ_BYTES).read_to_end(&mut buf)?;
@@ -311,6 +311,61 @@ pub fn read_from(path: &Path, offset: u64) -> std::io::Result<(String, u64)> {
         String::from_utf8_lossy(&buf).into_owned(),
         offset + complete as u64,
     ))
+}
+
+/// Position in the pacman log: byte offset and the identity (device, inode) of the file the
+/// offset belongs to.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct LogPosition {
+    pub offset: u64,
+    pub file: Option<(u64, u64)>,
+}
+
+/// Current end of the log and the identity of the file.
+pub fn position(path: &Path) -> LogPosition {
+    use std::os::unix::fs::MetadataExt;
+    match std::fs::metadata(path) {
+        Ok(m) => LogPosition {
+            offset: m.len(),
+            file: Some((m.dev(), m.ino())),
+        },
+        Err(_) => LogPosition::default(),
+    }
+}
+
+/// Result of [`read_since`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LogRead {
+    /// Complete lines written since the position, and the position after them.
+    Text { text: String, next: LogPosition },
+    /// The file is no longer the one the position belongs to (rotated, recreated) or is shorter
+    /// (truncated, rewritten). What was written since cannot be attributed reliably.
+    Replaced,
+}
+
+/// Reads the complete lines written since `pos`. A position without a file identity (older
+/// journals) only detects truncation.
+pub fn read_since(path: &Path, pos: &LogPosition) -> std::io::Result<LogRead> {
+    use std::os::unix::fs::MetadataExt;
+    // One descriptor for the identity check and the read: no race with a rotation in between.
+    let mut file = std::fs::File::open(path)?;
+    let meta = file.metadata()?;
+    let identity = (meta.dev(), meta.ino());
+    if pos.file.is_some_and(|f| f != identity) || meta.len() < pos.offset {
+        return Ok(LogRead::Replaced);
+    }
+    file.seek(SeekFrom::Start(pos.offset))?;
+    let mut buf = Vec::new();
+    file.take(MAX_READ_BYTES).read_to_end(&mut buf)?;
+    let complete = buf.iter().rposition(|b| *b == b'\n').map_or(0, |p| p + 1);
+    buf.truncate(complete);
+    Ok(LogRead::Text {
+        text: String::from_utf8_lossy(&buf).into_owned(),
+        next: LogPosition {
+            offset: pos.offset + complete as u64,
+            file: Some(identity),
+        },
+    })
 }
 
 /// Current size of the log (start offset for [`read_from`]).
@@ -420,10 +475,8 @@ mod tests {
         let (text, off2) = read_from(&path, off).unwrap();
         assert_eq!(text, "");
         assert_eq!(off2, 12);
-        // Rotated: the new, shorter file is read from the start.
-        let (text, rotated) = read_from(&path, 1000).unwrap();
-        assert_eq!(text, "line1\nline2\n");
-        assert_eq!(rotated, 12);
+        let (_, rotated) = read_from(&path, 1000).unwrap();
+        assert_eq!(rotated, 19);
     }
 
     #[test]

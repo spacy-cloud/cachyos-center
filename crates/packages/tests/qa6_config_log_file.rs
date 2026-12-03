@@ -41,14 +41,14 @@ fn log_file_edge_cases() {
     .unwrap();
     assert_eq!(log, PathBuf::from("/var/log/mit leer zeichen/pacmän.log"));
 
-    // Relativer Wert: wird unverändert übernommen (Hinweis im Bericht: hängt vom
-    // Arbeitsverzeichnis des lesenden Prozesses ab).
+    // Relativer Wert: hinge vom Arbeitsverzeichnis ab, deshalb gilt der Standard
+    // (nach der Nachprüfung geändert).
     let (_, log) = config::read(Some(&conf(
         dir.path(),
         "[options]\nLogFile = rel/pacman.log\n",
     )))
     .unwrap();
-    assert!(log.is_relative(), "{log:?}");
+    assert_eq!(log, PathBuf::from(DEFAULT_LOG_FILE));
 
     // Unlesbare Datei: Fehler, keine Panik.
     let missing = dir.path().join("fehlt.conf");

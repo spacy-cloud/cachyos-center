@@ -65,6 +65,7 @@ fn interrupted(root: &std::path::Path, id: &str, state: OperationState, log: &st
                 pacman_log_offset: Some(offset),
                 unit: None,
                 initiator_uid: Some(1000),
+                pacman_log_file: None,
             },
         )
         .unwrap();

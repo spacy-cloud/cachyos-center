@@ -31,11 +31,10 @@ pub fn read(conf_file: Option<&Path>) -> AppResult<(AlpmConfig, PathBuf)> {
             format!("cannot read the pacman configuration: {e}"),
         )
     })?;
-    let log_file = if conf.log_file.is_empty() {
-        PathBuf::from(DEFAULT_LOG_FILE)
-    } else {
-        PathBuf::from(&conf.log_file)
-    };
+    // Only an absolute path is taken; anything else would depend on the working directory.
+    let log_file = Some(PathBuf::from(&conf.log_file))
+        .filter(|p| p.is_absolute())
+        .unwrap_or_else(|| PathBuf::from(DEFAULT_LOG_FILE));
     Ok((from_pacmanconf(conf), log_file))
 }
 
@@ -125,7 +124,7 @@ mod tests {
         }
         let dir = tempfile::tempdir().unwrap();
         let conf = dir.path().join("pacman.conf");
-        // pacman-conf resolves the paths, so they have to exist.
+        // pacman-conf refuses a DBPath that does not exist.
         let db = dir.path().join("pacman-db");
         let logs = dir.path().join("log");
         std::fs::create_dir_all(&db).unwrap();

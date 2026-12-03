@@ -39,7 +39,11 @@ Alle nennenswerten Änderungen dieses Projekts. Format angelehnt an
 - Helper und Oberfläche lesen das pacman-Log aus `LogFile` in `pacman.conf`, der geplante
   Preflight wartet auf die Sperre unter `DBPath`. Vorher galten fest `/var/log/pacman.log` und
   `/var/lib/pacman/db.lck`; bei abweichender Konfiguration erschien ein erfolgreicher Vorgang als
-  „fehlgeschlagen, nichts geändert“. Nach einer Log-Rotation wird die neue Datei von vorn gelesen.
+  „fehlgeschlagen, nichts geändert“.
+- Der Helper erkennt eine Rotation oder ein Umschreiben des pacman-Logs während eines Vorgangs
+  (Gerät und Inode, Länge) und wertet das Log dann nicht als Beleg: Erfolg nur mit Exit-Code 0
+  von pacman, sonst „Prüfung nötig“. Zum Vorgang zählt nur die erste Transaktion nach dem
+  Start; eine spätere, manuelle Transaktion gilt nicht mehr als dessen Ergebnis.
 
 ### Sicherheit
 - Jede schreibende Helper-Methode prüft den Bus-Absender per Polkit, auch das Abbrechen (eigene

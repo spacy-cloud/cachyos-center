@@ -590,10 +590,11 @@ impl Engine {
     }
 
     async fn commit(&self, id: &str, step: Step) -> Result<(), Stop> {
-        let offset = pacman_log::size(&self.config.pacman_log);
+        let start = pacman_log::position(&self.config.pacman_log);
         let unit = runner::unit_name(id, &step);
         let mut recovery = self.journal.load_recovery(id);
-        recovery.pacman_log_offset = Some(offset);
+        recovery.pacman_log_offset = Some(start.offset);
+        recovery.pacman_log_file = start.file;
         recovery.unit = Some(unit);
         let _ = self.journal.save_recovery(id, &recovery);
         self.transition(id, OperationState::Installing)?;
@@ -603,20 +604,30 @@ impl Engine {
         });
 
         let inhibitor = crate::inhibit::acquire().await;
-        let watcher = self.spawn_progress_watcher(id.to_string(), offset);
+        let watcher = self.spawn_progress_watcher(id.to_string(), start);
         let outcome = self.step(id, step).await;
         watcher.abort();
         drop(inhibitor);
         let outcome = outcome?;
-        self.finish_from_log(id, offset, Some(&outcome));
+        self.finish_from_log(id, start, Some(&outcome));
         Ok(())
     }
 
     /// Evaluates the pacman log written since `offset` and ends the operation.
-    pub fn finish_from_log(&self, id: &str, offset: u64, outcome: Option<&StepOutcome>) {
-        let text = pacman_log::read_from(&self.config.pacman_log, offset)
-            .map(|(t, _)| t)
-            .unwrap_or_default();
+    pub fn finish_from_log(
+        &self,
+        id: &str,
+        start: pacman_log::LogPosition,
+        outcome: Option<&StepOutcome>,
+    ) {
+        let text = match pacman_log::read_since(&self.config.pacman_log, &start) {
+            Ok(pacman_log::LogRead::Text { text, .. }) => text,
+            Ok(pacman_log::LogRead::Replaced) => {
+                self.finish_without_log(id, outcome);
+                return;
+            }
+            Err(_) => String::new(),
+        };
         let events = pacman_log::parse_events(&text);
         let summary = pacman_log::summarize(&events);
         let started = events
@@ -624,7 +635,10 @@ impl Engine {
             .any(|e| e.event == LogEvent::TransactionStarted);
         let mut changes = ChangeCounts::default();
         let mut pacnew = 0;
-        for tx in &summary.transactions {
+        // One pacman call is one transaction: the first one after the offset is this
+        // operation's. Later ones (a manual repair after a crash) do not count.
+        let own = summary.transactions.first();
+        if let Some(tx) = own {
             changes.installed += tx.installed;
             changes.upgraded += tx.upgraded;
             changes.downgraded += tx.downgraded;
@@ -637,7 +651,7 @@ impl Engine {
                 }
             }
         }
-        let log_outcome = summary.transactions.last().map(|t| t.outcome);
+        let log_outcome = own.map(|t| t.outcome);
         // Without an exit code (reconstruction after a restart) the log alone decides.
         let exit_ok = outcome.is_none_or(StepOutcome::success);
         self.with_op(id, |op| {
@@ -679,16 +693,43 @@ impl Engine {
         });
     }
 
-    fn spawn_progress_watcher(&self, id: String, offset: u64) -> tokio::task::JoinHandle<()> {
+    /// Ends the operation when the pacman log was rotated or rewritten during it: the log is no
+    /// evidence then. pacman's own exit code still is; without it the result is unknown.
+    fn finish_without_log(&self, id: &str, outcome: Option<&StepOutcome>) {
+        self.with_op(id, |op| {
+            op.exit_code = outcome.and_then(|o| o.exit_code);
+            op.progress.current_package = None;
+            op.progress.step = None;
+            let t = now();
+            if outcome.is_some_and(StepOutcome::success) {
+                op.summary = "completed (pacman reported success; the pacman log was rotated meanwhile, so the list of changes is missing)".into();
+                let _ = op.transition(OperationState::Succeeded, t);
+            } else {
+                op.outcome_unknown = true;
+                op.summary = "the pacman log was rotated or rewritten during the operation; the package state must be checked".into();
+                op.error = Some(AppError::new(ErrorCode::TransactionFailed, op.summary.clone()));
+                let _ = op.transition(OperationState::NeedsAttention, t);
+            }
+        });
+    }
+
+    fn spawn_progress_watcher(
+        &self,
+        id: String,
+        start: pacman_log::LogPosition,
+    ) -> tokio::task::JoinHandle<()> {
         let log = self.config.pacman_log.clone();
         let journal = self.journal.clone();
         let shared = Arc::clone(&self.active);
         tokio::spawn(async move {
-            let mut pos = offset;
+            let mut pos = start;
             loop {
                 tokio::time::sleep(Duration::from_millis(500)).await;
-                let Ok((text, next)) = pacman_log::read_from(&log, pos) else {
-                    continue;
+                let (text, next) = match pacman_log::read_since(&log, &pos) {
+                    Ok(pacman_log::LogRead::Text { text, next }) => (text, next),
+                    // Rotated: the progress stays where it is; the result comes from pacman.
+                    Ok(pacman_log::LogRead::Replaced) => break,
+                    Err(_) => continue,
                 };
                 pos = next;
                 for ev in pacman_log::parse_events(&text) {
@@ -838,18 +879,25 @@ impl Engine {
                 let engine = Arc::clone(self);
                 let id = op.id.clone();
                 let unit = recovery.unit.clone().unwrap_or_default();
-                let offset = recovery.pacman_log_offset.unwrap_or(0);
+                let start = pacman_log::LogPosition {
+                    offset: recovery.pacman_log_offset.unwrap_or(0),
+                    file: recovery.pacman_log_file,
+                };
                 tokio::spawn(async move {
                     while runner::unit_active(&unit) {
                         tokio::time::sleep(Duration::from_secs(1)).await;
                     }
-                    engine.finish_from_log(&id, offset, None);
+                    engine.finish_from_log(&id, start, None);
                 });
                 // Only one operation can be active.
                 break;
             }
             if op.commit_started || op.state == OperationState::Installing {
-                self.finish_from_log(&op.id, recovery.pacman_log_offset.unwrap_or(0), None);
+                let start = pacman_log::LogPosition {
+                    offset: recovery.pacman_log_offset.unwrap_or(0),
+                    file: recovery.pacman_log_file,
+                };
+                self.finish_from_log(&op.id, start, None);
                 self.with_op(&op.id, |o| {
                     if o.state == OperationState::Succeeded {
                         o.summary = "completed (reconstructed from the pacman log after a restart of the helper)".into();
