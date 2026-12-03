@@ -92,7 +92,10 @@ describe('news gate', () => {
 describe('external links', () => {
   it('accepts only allow-listed https hosts', () => {
     expect(isOpenableUrl('https://wiki.cachyos.org/configuration/post_install_setup/')).toBe(true);
-    expect(isOpenableUrl('https://github.com/Jojo252511/cachyos-center')).toBe(true);
+    expect(isOpenableUrl('https://github.com/spacy-cloud/cachyos-center')).toBe(true);
+    expect(isOpenableUrl('https://github.com/spacy-cloud/cachyos-center/issues')).toBe(true);
+    expect(isOpenableUrl('https://github.com/spacy-cloud/cachyos-center-evil')).toBe(false);
+    expect(isOpenableUrl('https://github.com/Jojo252511/cachyos-center')).toBe(false);
     expect(isOpenableUrl('https://github.com/someone/else')).toBe(false);
     expect(isOpenableUrl('http://archlinux.org/')).toBe(false);
     expect(isOpenableUrl('https://www.mozilla.org/firefox/')).toBe(false);

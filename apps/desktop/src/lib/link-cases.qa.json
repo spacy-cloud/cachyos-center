@@ -1,0 +1,312 @@
+[
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center",
+    "expect": "allow",
+    "note": "Repo selbst"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/",
+    "expect": "allow",
+    "note": "Repo mit Schrägstrich"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/issues",
+    "expect": "allow",
+    "note": "Pfad darunter"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/blob/main/docs/sicherheitsmodell.md",
+    "expect": "allow",
+    "note": "Doku-Link der systemd-Unit"
+  },
+  {
+    "url": "https://GITHUB.COM/SPACY-CLOUD/CACHYOS-CENTER",
+    "expect": "allow",
+    "note": "Groß/Kleinschreibung"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/blob/main/ü.md",
+    "expect": "allow",
+    "note": "Unicode im Pfad unterhalb des Repos"
+  },
+  {
+    "url": "https://archlinux.org/news/some-news/",
+    "expect": "allow",
+    "note": "anderer freigegebener Host"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center-evil",
+    "expect": "deny",
+    "note": "gleiches Präfix"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-centerx",
+    "expect": "deny",
+    "note": "gleiches Präfix ohne Trenner"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos",
+    "expect": "deny",
+    "note": "kürzerer Name"
+  },
+  {
+    "url": "https://github.com/spacy-cloud",
+    "expect": "deny",
+    "note": "nur Organisation"
+  },
+  {
+    "url": "https://github.com/spacy-cloud-evil/cachyos-center",
+    "expect": "deny",
+    "note": "ähnliche Organisation"
+  },
+  {
+    "url": "https://github.com/Jojo252511/cachyos-center",
+    "expect": "deny",
+    "note": "alte Adresse"
+  },
+  {
+    "url": "https://github.com/jojo252511/cachyos-center/issues",
+    "expect": "deny",
+    "note": "alte Adresse, Unterpfad"
+  },
+  {
+    "url": "https://github.com/",
+    "expect": "deny",
+    "note": "GitHub-Startseite"
+  },
+  {
+    "url": "https://github.com",
+    "expect": "deny",
+    "note": "GitHub ohne Pfad"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/../../evil/repo",
+    "expect": "deny",
+    "note": "Pfad-Trick ..: Browser öffnet github.com/evil/repo"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/../cachyos-center-evil",
+    "expect": "deny",
+    "note": "Pfad-Trick ..: Browser öffnet .../cachyos-center-evil"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/./../../evil",
+    "expect": "deny",
+    "note": "Pfad-Trick ./.."
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/%2e%2e/%2e%2e/evil/repo",
+    "expect": "deny",
+    "note": "kodiertes .."
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/%2E%2E/%2E%2E/evil/repo",
+    "expect": "deny",
+    "note": "kodiertes .. groß"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/.%2e/.%2e/evil/repo",
+    "expect": "deny",
+    "note": "halb kodiertes .."
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/..\\..\\evil\\repo",
+    "expect": "deny",
+    "note": "Backslash als Trenner (WHATWG)"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center\\..\\..\\evil",
+    "expect": "deny",
+    "note": "Backslash direkt nach Repo"
+  },
+  {
+    "url": "https://github.com@evil.example/spacy-cloud/cachyos-center",
+    "expect": "deny",
+    "note": "Benutzerteil"
+  },
+  {
+    "url": "https://evil.example@github.com/spacy-cloud/cachyos-center",
+    "expect": "deny",
+    "note": "Benutzerteil vor github.com"
+  },
+  {
+    "url": "https://github.com:443/spacy-cloud/cachyos-center",
+    "expect": "deny",
+    "note": "Port"
+  },
+  {
+    "url": "https://github.com./spacy-cloud/cachyos-center",
+    "expect": "deny",
+    "note": "Host mit Punkt am Ende"
+  },
+  {
+    "url": "https://github.com\\evil.example/spacy-cloud/cachyos-center",
+    "expect": "deny",
+    "note": "Backslash im Host"
+  },
+  {
+    "url": "https://github.com?@evil.example/",
+    "expect": "deny",
+    "note": "Query im Host"
+  },
+  {
+    "url": "https://gіthub.com/spacy-cloud/cachyos-center",
+    "expect": "deny",
+    "note": "kyrillisches i (Homograph)"
+  },
+  {
+    "url": "https://ｇｉｔｈｕｂ.com/spacy-cloud/cachyos-center",
+    "expect": "deny",
+    "note": "Vollbreite Zeichen"
+  },
+  {
+    "url": "https://github%2ecom/spacy-cloud/cachyos-center",
+    "expect": "deny",
+    "note": "kodierter Punkt im Host"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center​",
+    "expect": "deny",
+    "note": "Nullbreites Leerzeichen nach dem Namen"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/\u0000",
+    "expect": "deny",
+    "note": "NUL im Pfad"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/\u0001x",
+    "expect": "deny",
+    "note": "Steuerzeichen im Pfad"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/ x",
+    "expect": "deny",
+    "note": "geschütztes Leerzeichen"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/﻿x",
+    "expect": "deny",
+    "note": "BOM im Pfad (unsichtbar)"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expect": "deny",
+    "note": "länger als 2048 Zeichen"
+  },
+  {
+    "url": "http://github.com/spacy-cloud/cachyos-center",
+    "expect": "deny",
+    "note": "http statt https"
+  },
+  {
+    "url": " https://github.com/spacy-cloud/cachyos-center",
+    "expect": "deny",
+    "note": "führendes Leerzeichen"
+  },
+  {
+    "url": "https:/github.com/spacy-cloud/cachyos-center",
+    "expect": "deny",
+    "note": "ein Schrägstrich"
+  },
+  {
+    "url": "javascript:alert(1)",
+    "expect": "deny",
+    "note": "javascript-URL"
+  },
+  {
+    "url": "",
+    "expect": "deny",
+    "note": "leer"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/..;/..;/evil/repo",
+    "expect": "deny",
+    "note": "Semikolon-Segment: GitHub löst ..; serverseitig wie .. auf"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/..;x/..;x/evil/repo",
+    "expect": "deny",
+    "note": "Semikolon-Segment mit Parameter"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/.;/..;/..;/evil/repo",
+    "expect": "deny",
+    "note": "Semikolon-Segmente gemischt"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/..?x",
+    "expect": "deny",
+    "note": "Punktsegment vor Query: Browser öffnet github.com/spacy-cloud/"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/..#x",
+    "expect": "deny",
+    "note": "Punktsegment vor Fragment: Browser öffnet github.com/spacy-cloud/"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/x/..?a=b",
+    "expect": "deny",
+    "note": "Punktsegment vor Query bleibt im Repo – abgelehnt: Positivliste erlaubt keine ..-Segmente und kein %"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/%252e%252e/%252e%252e/evil",
+    "expect": "deny",
+    "note": "doppelt kodiert, bleibt wörtlich im Repo (GitHub 404) – abgelehnt: Positivliste erlaubt keine ..-Segmente und kein %"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center?tab=readme-ov-file",
+    "expect": "allow",
+    "note": "Query am Repo"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center#readme",
+    "expect": "allow",
+    "note": "Fragment am Repo"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/issues?q=is%3Aopen+label%3Abug",
+    "expect": "allow",
+    "note": "Issue-Suche mit kodierter Query"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/blob/main/docs/installation.md#paket-bauen-und-installieren",
+    "expect": "allow",
+    "note": "Doku mit Anker"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/blob/main/docs/Übersicht.md",
+    "expect": "allow",
+    "note": "Unicode-Dateiname mit Großbuchstabe"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/blob/main/docs/日本語.md",
+    "expect": "allow",
+    "note": "CJK-Dateiname"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/releases/tag/v0.1.0",
+    "expect": "allow",
+    "note": "Release-Tag mit Punkten"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/compare/v0.1.0...main",
+    "expect": "allow",
+    "note": "Vergleich mit drei Punkten im Segment"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/blob/main/docs/a%2f..%2f..%2fx",
+    "expect": "deny",
+    "note": "kodierter Schrägstrich im Pfad (Positivliste: kein %)"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/..;a=b/..;/evil/repo",
+    "expect": "deny",
+    "note": "Semikolon-Segment mit Parameter (GitHub 200)"
+  },
+  {
+    "url": "https://github.com/spacy-cloud/cachyos-center/.../..",
+    "expect": "deny",
+    "note": "..-Segment nach drei Punkten"
+  }
+]
