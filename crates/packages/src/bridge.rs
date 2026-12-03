@@ -253,6 +253,10 @@ mod tests {
     fn candidates_cover_the_target_dir_of_test_binaries() {
         // Old layout: target/debug/deps/<test>; new layout: target/debug/build/<crate>/<hash>/out/<test>.
         // In both cases the bridge in target/debug must be among the candidates.
+        if !cfg!(debug_assertions) || is_root() {
+            // Release builds (PKGBUILD check()) and root only search the installed location.
+            return;
+        }
         let exe = std::env::current_exe().unwrap();
         let dir = exe.parent().unwrap();
         let list = candidates();
