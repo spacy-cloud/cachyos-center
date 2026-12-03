@@ -1320,3 +1320,185 @@ async fn cancel_authorized_after_the_commit_started_is_refused() {
     assert_eq!(err.code, ErrorCode::InvalidInput, "{err:?}");
     assert_eq!(sb.installed("ccfix-a").as_deref(), Some("1.1-1"));
 }
+
+// ---------------------------------------------------------------------------
+// QA (PR #5): further cancel/commit races
+// ---------------------------------------------------------------------------
+
+/// The fix must not refuse a cancellation whose authorization arrives late but
+/// still before the commit: it is honoured and nothing is changed.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn qa_cancel_authorized_late_but_before_the_commit_is_honoured() {
+    if !requirements_met() {
+        return;
+    }
+    let sb = Sandbox::with_upgrade_available();
+    let plan = upgrade_plan(&sb);
+    let lock = sb.path("db/db.lck");
+    std::fs::write(&lock, "").expect("create lock");
+    let bus = Bus::start();
+    let authority = Authority::start(&bus).await;
+    let helper = Helper::start(&bus, &sb, &["--polkit"]);
+    let client = Client::connect(&bus).await;
+    let canceller = Client::connect(&bus).await;
+
+    let id = client.upgrade(&plan.digest).await.expect("start");
+    client.wait_state(&id, OperationState::Preparing).await;
+    authority.decide(actions::CANCEL, Decision::AllowAfterGate);
+    let cancel_id = id.clone();
+    let cancel = tokio::spawn(async move { canceller.cancel(&cancel_id).await });
+    authority.wait_for_call(actions::CANCEL).await;
+    // Still waiting for the foreign lock: the late authorization comes in time.
+    assert_eq!(
+        client.status(&id).await.expect("status").state,
+        OperationState::Preparing
+    );
+    authority.open_gate();
+    cancel
+        .await
+        .expect("cancel task")
+        .expect("a cancellation before the commit is accepted");
+    std::fs::remove_file(&lock).expect("remove lock");
+    let op = client.wait_terminal(&id, &helper).await;
+    assert_eq!(
+        op.state,
+        OperationState::CancelledBeforeCommit,
+        "{op:?}\n{}",
+        helper.stderr()
+    );
+    assert_eq!(sb.installed("ccfix-a").as_deref(), Some("1.0-1"));
+}
+
+/// Same race as `cancel_authorized_after_the_commit_started_is_refused`, but on
+/// the remove path (no download phase, Preparing -> Installing directly).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn qa_remove_cancel_authorized_after_the_commit_is_refused() {
+    if !requirements_met() {
+        return;
+    }
+    let sb = Sandbox::with_upgrade_available();
+    let plan = sb
+        .service()
+        .system_plan_remove("ccfix-a", false)
+        .expect("remove plan");
+    let lock = sb.path("db/db.lck");
+    std::fs::write(&lock, "").expect("create lock");
+    let bus = Bus::start();
+    let authority = Authority::start(&bus).await;
+    let helper = Helper::start(&bus, &sb, &["--polkit"]);
+    let client = Client::connect(&bus).await;
+    let canceller = Client::connect(&bus).await;
+
+    let id = client
+        .remove("ccfix-a", false, &plan.digest)
+        .await
+        .expect("start");
+    client.wait_state(&id, OperationState::Preparing).await;
+    authority.decide(actions::CANCEL, Decision::AllowAfterGate);
+    let cancel_id = id.clone();
+    let cancel = tokio::spawn(async move { canceller.cancel(&cancel_id).await });
+    authority.wait_for_call(actions::CANCEL).await;
+    std::fs::remove_file(&lock).expect("remove lock");
+    let op = client.wait_terminal(&id, &helper).await;
+    assert_eq!(
+        op.state,
+        OperationState::Succeeded,
+        "{op:?}\n{}",
+        helper.stderr()
+    );
+    authority.open_gate();
+    let err = cancel
+        .await
+        .expect("cancel task")
+        .expect_err("cancel after the removal must be refused");
+    assert_eq!(err.code, ErrorCode::InvalidInput, "{err:?}");
+    assert_eq!(sb.installed("ccfix-a"), None);
+}
+
+/// Two cancel requests that are both authorized after the commit: both refused,
+/// neither reports success.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn qa_double_cancel_after_the_commit_is_refused_twice() {
+    if !requirements_met() {
+        return;
+    }
+    let sb = Sandbox::with_upgrade_available();
+    let plan = upgrade_plan(&sb);
+    let lock = sb.path("db/db.lck");
+    std::fs::write(&lock, "").expect("create lock");
+    let bus = Bus::start();
+    let authority = Authority::start(&bus).await;
+    let helper = Helper::start(&bus, &sb, &["--polkit"]);
+    let client = Client::connect(&bus).await;
+    let first = Client::connect(&bus).await;
+    let second = Client::connect(&bus).await;
+
+    let id = client.upgrade(&plan.digest).await.expect("start");
+    client.wait_state(&id, OperationState::Preparing).await;
+    authority.decide(actions::CANCEL, Decision::AllowAfterGate);
+    let (a, b) = (id.clone(), id.clone());
+    let c1 = tokio::spawn(async move { first.cancel(&a).await });
+    let c2 = tokio::spawn(async move { second.cancel(&b).await });
+    let deadline = Instant::now() + Duration::from_secs(15);
+    while authority
+        .calls()
+        .iter()
+        .filter(|c| c.action == actions::CANCEL)
+        .count()
+        < 2
+    {
+        assert!(Instant::now() < deadline, "two cancel checks expected");
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    std::fs::remove_file(&lock).expect("remove lock");
+    let op = client.wait_terminal(&id, &helper).await;
+    assert_eq!(op.state, OperationState::Succeeded, "{op:?}");
+    authority.open_gate();
+    authority.open_gate();
+    for c in [c1, c2] {
+        let err = c
+            .await
+            .expect("cancel task")
+            .expect_err("late cancel must be refused");
+        assert_eq!(err.code, ErrorCode::InvalidInput, "{err:?}");
+    }
+    assert_eq!(sb.installed("ccfix-a").as_deref(), Some("1.1-1"));
+}
+
+/// A cancel request for a finished operation is refused before polkit is asked.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn qa_cancel_after_the_end_is_refused_without_a_dialog() {
+    if !requirements_met() {
+        return;
+    }
+    let sb = Sandbox::with_upgrade_available();
+    let plan = upgrade_plan(&sb);
+    let bus = Bus::start();
+    let authority = Authority::start(&bus).await;
+    let helper = Helper::start(&bus, &sb, &["--polkit"]);
+    let client = Client::connect(&bus).await;
+
+    let id = client.upgrade(&plan.digest).await.expect("start");
+    let op = client.wait_terminal(&id, &helper).await;
+    assert_eq!(op.state, OperationState::Succeeded, "{op:?}");
+    let err = client.cancel(&id).await.expect_err("finished");
+    assert_eq!(err.code, ErrorCode::InvalidInput, "{err:?}");
+    assert!(
+        !authority
+            .calls()
+            .iter()
+            .any(|c| c.action == actions::CANCEL),
+        "no polkit dialog for a finished operation"
+    );
+    // Unknown and malformed ids.
+    let err = client
+        .cancel("00000000-0000-4000-8000-000000000000")
+        .await
+        .expect_err("unknown");
+    assert!(
+        matches!(err.code, ErrorCode::NotFound | ErrorCode::InvalidInput),
+        "{err:?}"
+    );
+    let err = client.cancel("../../etc/passwd").await.expect_err("bad id");
+    assert_eq!(err.code, ErrorCode::InvalidInput, "{err:?}");
+}
