@@ -376,7 +376,8 @@ pub fn read_since(path: &Path, pos: &LogPosition) -> std::io::Result<LogRead> {
     let mut file = std::fs::File::open(path)?;
     let meta = file.metadata()?;
     let identity = (meta.dev(), meta.ino());
-    if pos.file.is_some_and(|f| f != identity) || meta.len() < pos.offset {
+    // Not a regular file (`LogFile = /dev/null`, a FIFO): nothing in it is evidence.
+    if !meta.is_file() || pos.file.is_some_and(|f| f != identity) || meta.len() < pos.offset {
         return Ok(LogRead::Replaced);
     }
     if let Some(expected) = pos.tail
