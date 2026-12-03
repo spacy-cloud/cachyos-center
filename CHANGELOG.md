@@ -41,7 +41,8 @@ Alle nennenswerten Änderungen dieses Projekts. Format angelehnt an
   `/var/lib/pacman/db.lck`; bei abweichender Konfiguration erschien ein erfolgreicher Vorgang als
   „fehlgeschlagen, nichts geändert“.
 - Der Helper erkennt eine Rotation oder ein Umschreiben des pacman-Logs während eines Vorgangs
-  (Gerät und Inode, Länge) und wertet das Log dann nicht als Beleg: Erfolg nur mit Exit-Code 0
+  (Gerät und Inode, Länge, Fingerabdruck vor dem Startpunkt) und wertet das Log dann ebenso wenig
+  als Beleg wie ein fehlendes Log oder eine fehlende Startposition: Erfolg nur mit Exit-Code 0
   von pacman, sonst „Prüfung nötig“. Zum Vorgang zählt nur die erste Transaktion nach dem
   Start; eine spätere, manuelle Transaktion gilt nicht mehr als dessen Ergebnis.
 

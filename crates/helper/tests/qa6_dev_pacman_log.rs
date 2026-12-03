@@ -51,6 +51,7 @@ fn explicit_pacman_log_is_used_in_development_mode() {
                 unit: None,
                 initiator_uid: Some(1000),
                 pacman_log_file: None,
+                pacman_log_tail: None,
             },
         )
         .unwrap();

@@ -595,6 +595,7 @@ impl Engine {
         let mut recovery = self.journal.load_recovery(id);
         recovery.pacman_log_offset = Some(start.offset);
         recovery.pacman_log_file = start.file;
+        recovery.pacman_log_tail = start.tail;
         recovery.unit = Some(unit);
         let _ = self.journal.save_recovery(id, &recovery);
         self.transition(id, OperationState::Installing)?;
@@ -622,11 +623,11 @@ impl Engine {
     ) {
         let text = match pacman_log::read_since(&self.config.pacman_log, &start) {
             Ok(pacman_log::LogRead::Text { text, .. }) => text,
-            Ok(pacman_log::LogRead::Replaced) => {
+            // A missing or unreadable log is no evidence either (not even for "nothing changed").
+            Ok(pacman_log::LogRead::Replaced) | Err(_) => {
                 self.finish_without_log(id, outcome);
                 return;
             }
-            Err(_) => String::new(),
         };
         let events = pacman_log::parse_events(&text);
         let summary = pacman_log::summarize(&events);
@@ -693,8 +694,9 @@ impl Engine {
         });
     }
 
-    /// Ends the operation when the pacman log was rotated or rewritten during it: the log is no
-    /// evidence then. pacman's own exit code still is; without it the result is unknown.
+    /// Ends the operation when the pacman log cannot be evaluated (rotated, rewritten, missing,
+    /// or the start position is unknown): the log is no evidence then. pacman's own exit code
+    /// still is; without it the result is unknown.
     fn finish_without_log(&self, id: &str, outcome: Option<&StepOutcome>) {
         self.with_op(id, |op| {
             op.exit_code = outcome.and_then(|o| o.exit_code);
@@ -702,11 +704,11 @@ impl Engine {
             op.progress.step = None;
             let t = now();
             if outcome.is_some_and(StepOutcome::success) {
-                op.summary = "completed (pacman reported success; the pacman log was rotated meanwhile, so the list of changes is missing)".into();
+                op.summary = "completed (pacman reported success; the pacman log could not be evaluated, so the list of changes is missing)".into();
                 let _ = op.transition(OperationState::Succeeded, t);
             } else {
                 op.outcome_unknown = true;
-                op.summary = "the pacman log was rotated or rewritten during the operation; the package state must be checked".into();
+                op.summary = "the pacman log was rotated, rewritten or is not readable, so the result is unknown; the package state must be checked".into();
                 op.error = Some(AppError::new(ErrorCode::TransactionFailed, op.summary.clone()));
                 let _ = op.transition(OperationState::NeedsAttention, t);
             }
@@ -879,25 +881,25 @@ impl Engine {
                 let engine = Arc::clone(self);
                 let id = op.id.clone();
                 let unit = recovery.unit.clone().unwrap_or_default();
-                let start = pacman_log::LogPosition {
-                    offset: recovery.pacman_log_offset.unwrap_or(0),
-                    file: recovery.pacman_log_file,
-                };
+                let start = recovery_position(&recovery);
                 tokio::spawn(async move {
                     while runner::unit_active(&unit) {
                         tokio::time::sleep(Duration::from_secs(1)).await;
                     }
-                    engine.finish_from_log(&id, start, None);
+                    match start {
+                        Some(start) => engine.finish_from_log(&id, start, None),
+                        None => engine.finish_without_log(&id, None),
+                    }
                 });
                 // Only one operation can be active.
                 break;
             }
             if op.commit_started || op.state == OperationState::Installing {
-                let start = pacman_log::LogPosition {
-                    offset: recovery.pacman_log_offset.unwrap_or(0),
-                    file: recovery.pacman_log_file,
-                };
-                self.finish_from_log(&op.id, start, None);
+                match recovery_position(&recovery) {
+                    Some(start) => self.finish_from_log(&op.id, start, None),
+                    // Without the saved position nothing in the log can be attributed.
+                    None => self.finish_without_log(&op.id, None),
+                }
                 self.with_op(&op.id, |o| {
                     if o.state == OperationState::Succeeded {
                         o.summary = "completed (reconstructed from the pacman log after a restart of the helper)".into();
@@ -920,6 +922,17 @@ impl Engine {
             *guard = None;
         }
     }
+}
+
+/// Saved start position of the commit step; `None` when the recovery data has none.
+fn recovery_position(recovery: &RecoveryState) -> Option<pacman_log::LogPosition> {
+    recovery
+        .pacman_log_offset
+        .map(|offset| pacman_log::LogPosition {
+            offset,
+            file: recovery.pacman_log_file,
+            tail: recovery.pacman_log_tail,
+        })
 }
 
 async fn blocking<T: Send + 'static>(

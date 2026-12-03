@@ -65,6 +65,7 @@ fn crashed_while_installing(root: &std::path::Path, offset: u64, log: &str) {
                 unit: None,
                 initiator_uid: Some(1000),
                 pacman_log_file: None,
+                pacman_log_tail: None,
             },
         )
         .unwrap();
