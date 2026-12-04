@@ -16,5 +16,6 @@ Lizenzen:
 
 - Schriften (Archivo, IBM Plex Sans, IBM Plex Mono): SIL Open Font License 1.1, siehe
   [fonts/OFL.md](fonts/OFL.md).
-- CSS: vom selben Autor wie cachyos-center; eine eigene Lizenz für das Framework ist noch nicht
-  festgelegt.
+- CSS: GNU GPL v3 oder später (`GPL-3.0-or-later`), wie cachyos-center selbst (siehe
+  [LICENSE](../../../../LICENSE)); `dist/spacy.css` trägt ab der nächsten Framework-Version auch
+  die SPDX-Kennung.
