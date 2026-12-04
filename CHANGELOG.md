@@ -24,6 +24,12 @@ Alle nennenswerten Änderungen dieses Projekts. Format angelehnt an
   Upgrades im Dialog); Prüfskript `tests/ui/fokus_webkit.py` mit echten Tastendrücken in WebKitGTK.
 
 ### Geändert
+- Oberfläche im Datenblatt-Look des spacy.cloud Style-Frameworks (vendort unter
+  `apps/desktop/vendor/spacy/`, Herkunft und Stand in `HERKUNFT.md`): Schriften Archivo, IBM Plex
+  Sans und IBM Plex Mono lokal eingebunden, eckige Bedienelemente, Linien statt Schatten, ein
+  violetter Marker statt Türkis. Buttons, Felder, Tabellen, Reiter, Etiketten, Schritte und leere
+  Zustände nutzen die `sc-`-Klassen des Frameworks; die eigenen Stile verwenden nur noch
+  `--sc-`-Tokens. Hell und Dunkel folgen weiter `data-theme`.
 - Übersicht und Systemseite: Karten einer Reihe sind gleich hoch, ihre Fußzeilen liegen auf einer
   Linie, und eine Karte allein in ihrer Reihe nimmt die ganze Breite ein. Auf der Übersicht stehen
   Updates, Software und Gesundheit nebeneinander, die Systemkarte darunter in voller Breite mit

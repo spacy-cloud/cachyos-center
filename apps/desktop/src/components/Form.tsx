@@ -20,7 +20,7 @@ export function Toggle({ label, hint, checked, onCheckedChange, disabled }: Togg
           {label}
         </label>
         {hint ? (
-          <p className="field__hint" id={hintId}>
+          <p className="sc-hint" id={hintId}>
             {hint}
           </p>
         ) : null}
@@ -62,7 +62,7 @@ export function RadioCards<T extends string>({ label, value, options, onValueCha
   const labelId = useId();
   return (
     <div className="radio-cards">
-      <p className="field__label" id={labelId}>
+      <p className="sc-field-label" id={labelId}>
         {label}
       </p>
       <RadioGroup.Root
@@ -100,7 +100,7 @@ function RadioCardOption<T extends string>({ option, after }: { option: RadioOpt
             {option.badge ? <span className="radio-card__badge">{option.badge}</span> : null}
           </label>
           {option.hint ? (
-            <p className="field__hint" id={`${id}-hint`}>
+            <p className="sc-hint" id={`${id}-hint`}>
               {option.hint}
             </p>
           ) : null}
@@ -150,13 +150,13 @@ export interface SelectFieldProps<T extends string | number> {
 export function SelectField<T extends string | number>({ label, value, options, onChange, hint, disabled }: SelectFieldProps<T>) {
   const id = useId();
   return (
-    <div className="field">
-      <label className="field__label" htmlFor={id}>
+    <div className="field sc-field">
+      <label className="sc-field-label" htmlFor={id}>
         {label}
       </label>
       <select
         id={id}
-        className="select"
+        className="sc-select"
         value={String(value)}
         disabled={disabled}
         aria-describedby={hint ? `${id}-hint` : undefined}
@@ -172,7 +172,7 @@ export function SelectField<T extends string | number>({ label, value, options, 
         ))}
       </select>
       {hint ? (
-        <p className="field__hint" id={`${id}-hint`}>
+        <p className="sc-hint" id={`${id}-hint`}>
           {hint}
         </p>
       ) : null}
@@ -196,7 +196,7 @@ export function Checkbox({
 }) {
   const id = useId();
   return (
-    <div className="checkbox">
+    <div className="checkbox sc-check">
       <input
         id={id}
         type="checkbox"
@@ -208,7 +208,7 @@ export function Checkbox({
       <div className="checkbox__text">
         <label htmlFor={id}>{label}</label>
         {hint ? (
-          <p className="field__hint" id={`${id}-hint`}>
+          <p className="sc-hint" id={`${id}-hint`}>
             {hint}
           </p>
         ) : null}

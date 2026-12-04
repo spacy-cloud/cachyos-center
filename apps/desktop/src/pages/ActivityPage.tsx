@@ -66,7 +66,7 @@ function ActivityItem({ entry }: { entry: HistoryEntry }) {
       </dl>
       {entry.errorCode ? <p className="status-line status-line--danger">{t('activity.error', { error: t(`error.${entry.errorCode}.title`) })}</p> : null}
       {entry.packages.length > 0 ? (
-        <details className="details">
+        <details className="details sc-details">
           <summary>{t('activity.packages', { count: entry.packages.length })}</summary>
           <p className="mono">{entry.packages.join(', ')}</p>
         </details>
@@ -103,7 +103,7 @@ export function ActivityPage() {
                 <ActivityItem key={entry.id} entry={entry} />
               ))}
             </ol>
-            {activity.data.length >= LIMIT ? <p className="muted">{t('activity.limit', { count: LIMIT })}</p> : null}
+            {activity.data.length >= LIMIT ? <p className="sc-muted">{t('activity.limit', { count: LIMIT })}</p> : null}
           </>
         )
       ) : null}

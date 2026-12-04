@@ -24,16 +24,16 @@ export function VersionChange({ from, to }: { from: string | null; to: string | 
 export function PlanTable({ entries, caption }: { entries: readonly PlanEntry[]; caption?: string }) {
   const { t, fmt } = useI18n();
   return (
-    <div className="table-wrap">
-      <table className="table">
-        {caption ? <caption className="sr-only">{caption}</caption> : null}
+    <div className="sc-table-wrap">
+      <table className="sc-table">
+        {caption ? <caption className="sc-visually-hidden">{caption}</caption> : null}
         <thead>
           <tr>
             <th scope="col">{t('plan.column.package')}</th>
             <th scope="col">{t('plan.column.action')}</th>
             <th scope="col">{t('plan.column.repository')}</th>
             <th scope="col">{t('plan.column.version')}</th>
-            <th scope="col" className="num">
+            <th scope="col" className="sc-num">
               {t('plan.column.download')}
             </th>
             <th scope="col">{t('plan.column.notes')}</th>
@@ -56,7 +56,7 @@ export function PlanTable({ entries, caption }: { entries: readonly PlanEntry[];
               <td className="mono version-cell">
                 <VersionChange from={entry.oldVersion} to={entry.newVersion} />
               </td>
-              <td className="num">
+              <td className="sc-num">
                 {entry.action === 'remove'
                   ? '–'
                   : entry.downloadSize === null

@@ -1,4 +1,4 @@
-import { Inbox, LoaderCircle } from 'lucide-react';
+import { Inbox } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { AppError } from '../bindings/AppError';
@@ -8,7 +8,9 @@ import { ErrorPanel } from './ErrorPanel';
 export function Spinner({ label }: { label?: string }) {
   return (
     <span className="spinner" role="status">
-      <LoaderCircle className="spin" aria-hidden="true" />
+      <span className="sc-loader" aria-hidden="true">
+        <i />
+      </span>
       {label ? <span>{label}</span> : null}
     </span>
   );
@@ -25,7 +27,7 @@ export function LoadingState({ label }: { label?: string }) {
 
 export function EmptyState({ title, children, action, icon }: { title: ReactNode; children?: ReactNode; action?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="state-view state-view--empty">
+    <div className="state-view state-view--empty sc-empty">
       <span className="state-view__icon" aria-hidden="true">
         {icon ?? <Inbox />}
       </span>

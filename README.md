@@ -9,6 +9,18 @@ lesender MCP-Server für KI-Assistenten.
 > Sandbox getestet, aber noch nicht auf einer VM mit Polkit-Agent (siehe
 > [Testprotokoll](docs/testprotokoll.md)).
 
+![Übersicht im dunklen Farbschema](docs/bilder/uebersicht-dunkel.webp)
+
+<details>
+<summary>Updates im hellen Farbschema</summary>
+
+![Updateliste im hellen Farbschema](docs/bilder/updates-hell.webp)
+
+</details>
+
+Die Bilder zeigen die Browser-Vorschau mit Demodaten. Die Oberfläche nutzt das
+spacy.cloud Style-Framework im Datenblatt-Look (lokal eingebunden, keine externen Ressourcen).
+
 ## Funktionen
 
 | Bereich | Umfang |
@@ -64,6 +76,7 @@ Aufbau, Testarten (inkl. Sandbox-Tests mit echtem pacman) und Release-Gates:
 
 ```text
 apps/desktop/         Tauri 2 + React/TypeScript (Oberfläche)
+apps/desktop/vendor/  spacy.cloud Style-Framework (Kopie, Stand in HERKUNFT.md)
 crates/core/          Modelle, Validierung, Zustandsmaschine, Fehlercodes
 crates/alpm-bridge/   einzige libalpm-Anbindung (zur Laufzeit geladen)
 crates/packages/      Paketdienst, isolierte Updateprüfung, pacman.log

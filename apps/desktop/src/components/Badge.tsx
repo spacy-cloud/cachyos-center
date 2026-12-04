@@ -9,7 +9,7 @@ export type BadgeTone = Tone;
 
 export function Badge({ tone = 'neutral', icon, children, title }: { tone?: BadgeTone; icon?: ReactNode; children: ReactNode; title?: string }) {
   return (
-    <span className={`badge badge--${tone}`} title={title}>
+    <span className={`sc-tag badge badge--${tone}`} title={title}>
       {icon ? <span className="badge__icon" aria-hidden="true">{icon}</span> : null}
       {children}
     </span>

@@ -101,7 +101,7 @@ export function UpgradeDialog({ open, onOpenChange, plan, heldBack, news, snapsh
         <Checkbox label={t('upgrade.dialog.newsAck')} checked={acknowledged} onChange={setAcknowledged} />
       ) : null}
 
-      <p className="muted">{t('plan.polkitNote')}</p>
+      <p className="sc-muted">{t('plan.polkitNote')}</p>
       <GuardNotice message={blockedReason ?? null} />
       {error ? <ErrorPanel error={error} announce title={`${t('operation.startFailed')}: ${t(`error.${error.code}.title`)}`} /> : null}
     </AppDialog>

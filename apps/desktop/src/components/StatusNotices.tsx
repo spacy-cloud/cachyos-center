@@ -39,13 +39,13 @@ export function PlatformNotices() {
         <Notice tone="danger" title={t('state.unsupportedTitle')}>
           <p>{t('state.unsupportedText')}</p>
           <p>{t(`backend.problem.${appInfo.backend.problem}`)}</p>
-          <p className="muted break">{t('backend.technicalReason', { reason: appInfo.backend.reason })}</p>
+          <p className="sc-muted break">{t('backend.technicalReason', { reason: appInfo.backend.reason })}</p>
         </Notice>
       ) : null}
       {!appInfo.helperAvailable ? (
         <Notice tone="warning" title={t('state.helperMissingTitle')}>
           <p>{t('state.helperMissingText')}</p>
-          {appInfo.helperError ? <p className="muted">{appInfo.helperError}</p> : null}
+          {appInfo.helperError ? <p className="sc-muted">{appInfo.helperError}</p> : null}
         </Notice>
       ) : null}
     </>
