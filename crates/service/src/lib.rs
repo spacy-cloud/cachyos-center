@@ -10,6 +10,7 @@ pub mod autoupdate;
 pub mod diagnostic;
 pub mod health;
 pub mod history;
+pub mod security_export;
 pub mod settings;
 
 use std::path::Path;
@@ -28,6 +29,9 @@ use cachyos_center_core::paths::{SYSTEM_OPERATIONS_DIR, UserDirs};
 use cachyos_center_core::plan::TransactionPlan;
 use cachyos_center_core::policy::AutoUpdateStatus;
 use cachyos_center_core::sanitize::SanitizeContext;
+use cachyos_center_core::security::{
+    ExportFormat, ExportSupport, ReportDocument, SECURITY_PERIODS, SecurityReport,
+};
 use cachyos_center_core::settings::Settings;
 use cachyos_center_core::system::{PacmanStatus, SystemInfo, SystemSummary};
 use cachyos_center_core::updates::{CheckStatus, UpdateCheckResult};
@@ -375,6 +379,38 @@ impl AppCore {
     }
 
     /// Sanitized diagnostic report for review and copying.
+    /// Security overview of the last `days` days (1, 7 or 30).
+    pub fn security_report(&self, days: u32) -> AppResult<SecurityReport> {
+        if !SECURITY_PERIODS.contains(&days) {
+            return Err(AppError::invalid(format!(
+                "unsupported period: {days} days"
+            )));
+        }
+        let roots = cachyos_center_system::security::Roots::system();
+        let mut report = cachyos_center_system::security::collect(&roots, days, now());
+        let check = self.last_check();
+        report.pending_updates = check
+            .checked_at
+            .map(|_| u32::try_from(check.updates.len()).unwrap_or(u32::MAX));
+        Ok(report)
+    }
+
+    /// LaTeX engine and export folder for the report export.
+    pub fn security_export_support(&self) -> AppResult<ExportSupport> {
+        security_export::support()
+    }
+
+    /// Writes the report as Markdown or PDF into the export folder.
+    pub fn export_security_report(
+        &self,
+        document: &ReportDocument,
+        format: ExportFormat,
+    ) -> AppResult<std::path::PathBuf> {
+        let dir = security_export::export_dir()?;
+        let work = self.dirs.cache.join(format!("latex-{}", new_id()));
+        security_export::export_to(document, format, &dir, &work)
+    }
+
     pub fn diagnostic_report(&self) -> String {
         let system = self.system_info();
         let health = self.health_report();

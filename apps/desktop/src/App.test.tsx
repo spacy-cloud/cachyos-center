@@ -15,7 +15,7 @@ import { mockBackend, renderApp } from './test/utils';
 import { render } from '@testing-library/react';
 
 describe('application shell', () => {
-  it('offers exactly the six navigation entries and marks the current page', async () => {
+  it('offers exactly the seven navigation entries and marks the current page', async () => {
     mockBackend();
     render(<App />);
     const nav = await screen.findByRole('navigation', { name: 'Hauptnavigation' });
@@ -25,6 +25,7 @@ describe('application shell', () => {
       'Updates',
       'Software',
       'System',
+      'Sicherheit',
       'Aktivität',
       'Einstellungen',
     ]);

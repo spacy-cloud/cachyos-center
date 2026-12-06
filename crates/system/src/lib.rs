@@ -9,6 +9,8 @@ pub mod hyprland;
 pub mod news;
 pub mod os;
 pub mod power;
+pub mod process;
+pub mod security;
 pub mod units;
 pub mod updaters;
 

@@ -56,6 +56,7 @@ import {
   buildHyprland,
   buildNewsItems,
   buildRecord,
+  buildSecurityReport,
   buildSystemInfo,
   buildUpgradePlan,
   defaultAutoUpdate,
@@ -1148,6 +1149,8 @@ function validateUrl(url: string): void {
 const LATENCY: Record<string, number> = {
   check_updates: 2500,
   get_diagnostic_report: 500,
+  get_security_report: 600,
+  export_security_report: 900,
   plan_install: 700,
   plan_remove: 600,
   set_auto_update_policy: 1200,
@@ -1190,6 +1193,17 @@ const HANDLERS: Record<string, Handler> = {
   save_settings: (s, a) => saveSettings(s, arg<Settings>(a, 'settings')),
   get_auto_update_status: (s) => clone(s.autoUpdate),
   get_diagnostic_report: (s) => diagnosticReport(s),
+  get_security_report: (_s, a) => {
+    const days = arg<number>(a, 'days');
+    if (![1, 7, 30].includes(days)) throw appError('INVALID_INPUT', `unsupported period: ${days} days`);
+    return buildSecurityReport(nowSec(), days);
+  },
+  get_security_export_support: () => ({ pdfEngine: 'lualatex', missingPackages: [], directory: '/home/demo/Dokumente/cachyos-center' }),
+  export_security_report: (_s, a) => {
+    const document = arg<{ fileStem: string }>(a, 'document');
+    const format = arg<string>(a, 'format');
+    return { path: `/home/demo/Dokumente/cachyos-center/${document.fileStem}.${format === 'pdf' ? 'pdf' : 'md'}` };
+  },
   get_mcp_setup: (s): McpSetup => ({
     enabled: s.settings.mcpEnabled,
     binaryPath: '/usr/bin/cachyos-center-mcp',
@@ -1247,6 +1261,7 @@ const HANDLERS: Record<string, Handler> = {
     if (!s.configFiles.some((f) => f.path === path)) throw appError('NOT_FOUND', 'file is not part of the current health report');
     return null;
   },
+  open_security_export: () => null,
   write_clipboard: (_s, a) => {
     const text = arg<string>(a, 'text');
     void navigator.clipboard?.writeText(text).catch(() => undefined);

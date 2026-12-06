@@ -1,7 +1,7 @@
 # Bedienung
 
-cachyos-center ist in sechs Bereiche gegliedert, erreichbar über die Seitenleiste: **Übersicht**,
-**Updates**, **Software**, **System**, **Aktivität** und **Einstellungen**. Auf schmalen Fenstern
+cachyos-center ist in sieben Bereiche gegliedert, erreichbar über die Seitenleiste: **Übersicht**,
+**Updates**, **Software**, **System**, **Sicherheit**, **Aktivität** und **Einstellungen**. Auf schmalen Fenstern
 klappt die Seitenleiste ein. Alle Funktionen sind per Tastatur bedienbar.
 
 ## Übersicht
@@ -79,6 +79,37 @@ Links zu den offiziellen CachyOS- und Arch-Hinweisen.
 
 **Diagnose kopieren** erzeugt einen bereinigten Bericht (ohne Benutzername, Hostname, Home-Pfade
 und Adressen), zeigt ihn zur Kontrolle an und kopiert ihn erst nach Klick auf „Kopieren“.
+
+## Sicherheit
+
+Die Seite fasst zusammen, wer sich am Rechner angemeldet hat und wie er nach außen dasteht. Der
+Zeitraum ist wählbar (24 Stunden, 7 Tage, 30 Tage). Alles wird ohne Root-Rechte gelesen.
+
+- **Kurzfassung:** Auffälligkeiten mit Ampel, zum Beispiel SSH mit Passwort-Anmeldung, keine aktive
+  Firewall, fehlgeschlagene Anmeldungen oder ungeschützte CPU-Schwachstellen, dazu die Kennzahlen
+  des Zeitraums.
+- **SSH:** ob der Server läuft, die wirksamen Einstellungen aus `sshd_config` (gesetzt oder
+  Standardwert), die Schlüsseltypen in `~/.ssh/authorized_keys`, erfolgreiche Anmeldungen und
+  Fehlversuche mit versuchtem Benutzernamen und Adresse.
+- **Rechte und Anmeldungen:** sudo-Befehle und Ablehnungen je Benutzer, fehlgeschlagene
+  Anmeldungen über PAM (Anmeldung, Sperrbildschirm, su) und neue Sitzungen.
+- **Netzwerk:** Zustand von ufw, firewalld, nftables und iptables sowie alle offenen Ports mit
+  Adresse, Dienst, Prozess (nur eigene Programme) und Erreichbarkeit (nur lokal, eine Adresse,
+  alle Netze). Die Firewall-Regeln selbst brauchen Root und fehlen deshalb.
+- **Systemhärtung:** Secure Boot, Verschlüsselung von `/` und `/home`, unverschlüsselter Swap,
+  CPU-Schwachstellen laut Kernel, Kernel-Einstellungen mit Härtungsempfehlung und aktive
+  Sicherheitsmodule.
+- **Konten:** Konten mit Anmelde-Shell und wer Administrator ist.
+
+Die Anmeldedaten stammen aus dem Systemjournal. Es ist für Mitglieder der Gruppen `wheel`, `adm`
+und `systemd-journal` lesbar; reicht das Journal nicht über den ganzen Zeitraum, sagt die Seite das.
+
+**Als Markdown speichern** und **Als PDF speichern** legen den Bericht im Dokumente-Ordner unter
+`cachyos-center/` ab (Ordner aus `user-dirs.dirs`). Das Markdown nutzt Callouts wie die
+Obsidian-Berichte. Das PDF entsteht mit LaTeX (lualatex, xelatex oder pdflatex, je nachdem was
+vollständig installiert ist); ohne LaTeX ist der Knopf deaktiviert und nennt die fehlenden Pakete.
+Alle Texte werden für LaTeX maskiert, Shell-Escape ist aus. Der Bericht enthält Benutzernamen und
+IP-Adressen: vor dem Weitergeben prüfen.
 
 ## Aktivität
 
