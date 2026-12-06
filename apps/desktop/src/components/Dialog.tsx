@@ -10,8 +10,8 @@ export interface AppDialogProps {
   onOpenChange(open: boolean): void;
   title: ReactNode;
   description?: ReactNode;
-  /** Transaction dialogs enforce a minimum width and become a full-screen sheet below it. */
-  variant?: 'transaction' | 'default';
+  /** Transaction dialogs enforce a minimum width and become a full-screen sheet below it; wide dialogs hold long listings. */
+  variant?: 'transaction' | 'wide' | 'default';
   footer?: ReactNode;
   children?: ReactNode;
   /** Prevents closing while a start request is in flight. */

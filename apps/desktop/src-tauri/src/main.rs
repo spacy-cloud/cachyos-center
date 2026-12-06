@@ -79,6 +79,7 @@ fn main() {
             commands::get_app_info,
             commands::get_dashboard,
             commands::get_system_info,
+            commands::get_hardware_report,
             commands::get_hyprland_info,
             commands::get_updates,
             commands::check_updates,

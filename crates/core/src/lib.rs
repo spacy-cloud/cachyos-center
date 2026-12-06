@@ -11,6 +11,7 @@ pub mod classify;
 pub mod dashboard;
 pub mod dbus;
 pub mod error;
+pub mod hardware;
 pub mod health;
 pub mod history;
 pub mod hyprland;
