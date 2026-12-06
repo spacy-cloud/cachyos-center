@@ -56,8 +56,10 @@ const setting = (report: SecurityReport, name: string) => report.ssh.settings.fi
 
 /** Ports that only answer service discovery in the LAN and are no remote access. */
 const DISCOVERY = new Set(['mDNS', 'LLMNR', 'SSDP', 'DHCP', 'DHCPv6']);
-/** Start of the kernel's ephemeral port range: unnamed UDP sockets there are clients (browsers, games). */
+/** Start of the kernel's ephemeral port range. */
 const EPHEMERAL = 32768;
+/** Programs whose unnamed high UDP sockets are client connections (WebRTC, QUIC), not services. */
+const UDP_CLIENTS = new Set(['firefox', 'floorp', 'librewolf', 'zen', 'chromium', 'chrome', 'brave', 'vivaldi-bin', 'thunderbird', 'steamwebhelper', 'Discord', 'electron']);
 /** Most rows shown in a table; the backend accepts at most 2000 in total. */
 const MAX_TABLE_ROWS = 300;
 /** Most services named in one finding. */
@@ -73,7 +75,7 @@ function reachableServices(report: SecurityReport): string[] {
   for (const s of reachable(report)) {
     if (s.service && DISCOVERY.has(s.service)) continue;
     if (s.protocol === 'udp' && (s.port === 546 || s.port === 547)) continue;
-    if (s.protocol === 'udp' && !s.service && s.port >= EPHEMERAL) continue;
+    if (s.protocol === 'udp' && !s.service && s.port >= EPHEMERAL && s.process && UDP_CLIENTS.has(s.process)) continue;
     seen.add(`${s.port}/${s.protocol.toUpperCase()}${s.service ? ` (${s.service})` : ''}`);
   }
   return [...seen];

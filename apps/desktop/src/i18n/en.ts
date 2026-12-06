@@ -829,7 +829,7 @@ export const en: Record<MessageKey, Message> = {
   'security.finding.sshEmptyPasswords': 'SSH allows empty passwords (PermitEmptyPasswords yes).',
   'security.finding.sshPassword': 'SSH allows password logins. With keys and PasswordAuthentication no, password attacks are ruled out.',
   'security.finding.sshFailures': { one: '{count} failed SSH login from {addresses} address(es).', other: '{count} failed SSH logins from {addresses} address(es).' },
-  'security.finding.sudoRefused': { one: 'sudo refused {count} time (wrong password or no permission).', other: 'sudo refused {count} times (wrong password or no permission).' },
+  'security.finding.sudoRefused': { one: 'sudo refused {count} time (wrong password, no permission or no password given).', other: 'sudo refused {count} times (wrong password, no permission or no password given).' },
   'security.finding.authFailures': { one: '{count} failed login (PAM), e.g. on the lock screen.', other: '{count} failed logins (PAM), e.g. on the lock screen.' },
   'security.finding.cpuVulnerable': 'The kernel reports unmitigated CPU vulnerabilities: {names}. A microcode or kernel update usually helps.',
   'security.finding.swapUnencrypted': 'Swap on disk is not encrypted although the system is.',

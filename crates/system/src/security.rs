@@ -412,7 +412,8 @@ const SSH_OPTIONS: [(&str, Option<&str>); 10] = [
     ("AllowGroups", None),
 ];
 
-fn expand_include(pattern: &str, ssh_dir: &Path) -> Vec<PathBuf> {
+/// Files of an `Include` pattern; an unreadable directory sets `incomplete`.
+fn expand_include(pattern: &str, ssh_dir: &Path, incomplete: &mut bool) -> Vec<PathBuf> {
     let path = if Path::new(pattern).is_absolute() {
         PathBuf::from(pattern)
     } else {
@@ -424,9 +425,16 @@ fn expand_include(pattern: &str, ssh_dir: &Path) -> Vec<PathBuf> {
     let Some((prefix, suffix)) = name.split_once('*') else {
         return vec![path];
     };
-    let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
-        .into_iter()
-        .flatten()
+    let entries = match std::fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(e) => {
+            if e.kind() != std::io::ErrorKind::NotFound {
+                *incomplete = true;
+            }
+            return Vec::new();
+        }
+    };
+    let mut files: Vec<PathBuf> = entries
         .filter_map(|e| e.ok())
         .map(|e| e.path())
         .filter(|p| {
@@ -484,7 +492,8 @@ fn read_sshd(path: &Path, ssh_dir: &Path, depth: u8, out: &mut SshdValues) -> bo
         if key == "include" {
             if depth < 4 {
                 for pattern in value.split_whitespace() {
-                    for file in expand_include(pattern, ssh_dir) {
+                    let files = expand_include(pattern, ssh_dir, &mut out.incomplete);
+                    for file in files {
                         read_sshd(&file, ssh_dir, depth + 1, out);
                     }
                 }

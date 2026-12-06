@@ -39,7 +39,7 @@ pub fn md(text: &str) -> String {
                     .eq_ignore_ascii_case("www"));
         match c {
             '\\' | '`' | '*' | '_' | '[' | ']' | '<' | '>' | '#' | '|' | '~' | '!' | '$' | '%'
-            | '&' | '=' => {
+            | '&' | '=' | '@' => {
                 out.push('\\');
                 out.push(c);
             }
@@ -204,7 +204,10 @@ pub fn tex_cell(text: &str, latin1_only: bool) -> String {
         run += 1;
         // A break point after separators and every 10 characters of a long word;
         // `\discretionary` breaks without a hyphen and only when needed.
-        if matches!(c, ':' | '.' | '/' | '-' | '_' | '@' | ',') || run.is_multiple_of(10) {
+        if matches!(c, ':' | '.' | '/' | '-' | '_' | '@' | ',') {
+            out.push_str("\\discretionary{}{}{}");
+            run = 0;
+        } else if run.is_multiple_of(10) {
             out.push_str("\\discretionary{}{}{}");
         }
     }
@@ -428,9 +431,12 @@ fn write_new(dir: &Path, stem: &str, ext: &str, bytes: &[u8]) -> AppResult<PathB
         } else {
             dir.join(format!("{stem}-{i}.{ext}"))
         };
+        use std::os::unix::fs::OpenOptionsExt;
+        // Reports name users and addresses: readable for the owner only.
         match std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)
+            .mode(0o600)
             .open(&path)
         {
             Ok(mut file) => {

@@ -846,7 +846,7 @@ export const de = {
   'security.finding.sshEmptyPasswords': 'SSH erlaubt leere Passwörter (PermitEmptyPasswords yes).',
   'security.finding.sshPassword': 'SSH erlaubt die Anmeldung mit Passwort. Mit Schlüsseln und PasswordAuthentication no sind Passwort-Angriffe ausgeschlossen.',
   'security.finding.sshFailures': { one: '{count} fehlgeschlagene SSH-Anmeldung von {addresses} Adresse(n).', other: '{count} fehlgeschlagene SSH-Anmeldungen von {addresses} Adresse(n).' },
-  'security.finding.sudoRefused': { one: 'sudo wurde {count}-mal abgelehnt (falsches Passwort oder keine Berechtigung).', other: 'sudo wurde {count}-mal abgelehnt (falsches Passwort oder keine Berechtigung).' },
+  'security.finding.sudoRefused': { one: 'sudo wurde {count}-mal abgelehnt (falsches Passwort, keine Berechtigung oder kein Passwort angegeben).', other: 'sudo wurde {count}-mal abgelehnt (falsches Passwort, keine Berechtigung oder kein Passwort angegeben).' },
   'security.finding.authFailures': { one: '{count} fehlgeschlagene Anmeldung (PAM), z. B. am Sperrbildschirm.', other: '{count} fehlgeschlagene Anmeldungen (PAM), z. B. am Sperrbildschirm.' },
   'security.finding.cpuVulnerable': 'Der Kernel meldet ungeschützte CPU-Schwachstellen: {names}. Ein Microcode- oder Kernel-Update hilft meist.',
   'security.finding.swapUnencrypted': 'Swap liegt unverschlüsselt auf der Platte, obwohl das System verschlüsselt ist.',

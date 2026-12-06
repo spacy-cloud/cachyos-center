@@ -58,7 +58,11 @@ pub fn run(mut cmd: Command, timeout: Duration, stdout_limit: usize) -> Option<O
     let deadline = Instant::now() + timeout;
     let status = loop {
         match child.try_wait() {
-            Ok(Some(status)) => break Some(status),
+            Ok(Some(status)) => {
+                // Background descendants (`… &`) would keep the pipes open.
+                kill_group(child.id());
+                break Some(status);
+            }
             Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(20)),
             _ => {
                 kill_group(child.id());
