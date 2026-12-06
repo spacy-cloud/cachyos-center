@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
-export const PAGES = ['overview', 'updates', 'software', 'system', 'activity', 'settings'] as const;
+export const PAGES = ['overview', 'updates', 'software', 'system', 'security', 'activity', 'settings'] as const;
 export type PageId = (typeof PAGES)[number];
 
 export interface Route {

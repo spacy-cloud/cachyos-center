@@ -38,6 +38,8 @@ Stand: v0.1. Dieser Vertrag beschreibt alle Tauri-Commands und Events, die das R
 | `save_settings` | `settings: Settings` | `Settings` | validiert; ungültige Werte → `INVALID_INPUT` |
 | `get_auto_update_status` | – | `AutoUpdateStatus` | |
 | `get_diagnostic_report` | – | `string` | bereinigter Bericht (Englisch) zur **Vorschau**; Kopieren erst nach Nutzeraktion |
+| `get_security_report` | `days: 1 \| 7 \| 30` | `SecurityReport` | Sicherheitsübersicht ohne Root (Journal, sshd, Ports, Härtung) |
+| `get_security_export_support` | – | `ExportSupport` | nutzbare LaTeX-Engine, fehlende Pakete, Export-Ordner |
 | `get_mcp_setup` | – | `McpSetup` | Host-Konfiguration zum Kopieren |
 
 ## Planungs-Commands (ohne Änderungen, ohne Root)
@@ -89,6 +91,8 @@ die Abweichung und startet nach erneuter Bestätigung einen neuen Vorgang mit `a
 | `open_external` | `url: string` | `void` | nur `https://` auf freigegebenen Hosts (archlinux.org, wiki.archlinux.org, cachyos.org, wiki.cachyos.org, github.com/Jojo252511/cachyos-center, man.archlinux.org); nur nach Nutzeraktion |
 | `reveal_config_file` | `path: string` | `void` | nur `.pacnew`/`.pacsave` unter `/etc` aus `HealthReport.configFiles` |
 | `write_clipboard` | `text: string` | `void` | nur nach Nutzeraktion (Diagnose, Host-Konfiguration) |
+| `export_security_report` | `document: ReportDocument, format: ExportFormat` | `ExportResult` | nur nach Nutzeraktion; schreibt Markdown oder PDF (LaTeX ohne Shell-Escape) in den Export-Ordner, Größe begrenzt |
+| `open_security_export` | `path: string, reveal: boolean` | `void` | nur Dateien im Export-Ordner, keine Symlinks |
 
 ## Events
 

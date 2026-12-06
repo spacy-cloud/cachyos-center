@@ -1843,3 +1843,102 @@
 .weekday.sc-check input {
   margin: 0;
 }
+
+/* Security page ----------------------------------------------------------------- */
+
+.security-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sc-space-3) var(--sc-space-5);
+}
+
+.security-toolbar .sc-hint {
+  margin: 0;
+}
+
+.security-findings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-2);
+  margin: 0 0 var(--sc-space-4);
+  padding: 0;
+  list-style: none;
+}
+
+/* Icon plus text: the tone is never shown by color alone. */
+.security-finding {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: var(--sc-space-2);
+  align-items: start;
+  padding: 6px 10px;
+  border-left: var(--sc-rule-heavy) solid var(--sc-hair);
+  background: var(--sc-paper);
+}
+
+.security-finding__icon svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 2px;
+}
+
+.security-finding--danger {
+  border-left-color: var(--sc-down);
+}
+
+.security-finding--danger .security-finding__icon {
+  color: var(--sc-down);
+}
+
+.security-finding--warning {
+  border-left-color: var(--sc-warn);
+}
+
+.security-finding--warning .security-finding__icon {
+  color: var(--sc-warn-text);
+}
+
+.security-finding--info {
+  border-left-color: var(--sc-ink);
+}
+
+.security-finding--success {
+  border-left-color: var(--sc-ok);
+}
+
+.security-finding--success .security-finding__icon {
+  color: var(--sc-ok);
+}
+
+.security-bullets {
+  margin: 0;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
+.security-summary {
+  margin-bottom: var(--sc-space-3);
+}
+
+.security-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-3);
+}
+
+.security-subheading {
+  margin: var(--sc-space-2) 0 0;
+}
+
+.security-paragraph {
+  margin: 0;
+}
+
+.security-table td .badge {
+  white-space: nowrap;
+}
+
+.security-path {
+  overflow-wrap: anywhere;
+}
