@@ -166,9 +166,18 @@ function deviceRows(i18n: I18n, device: HardwareDevice): Row[] {
   return rows;
 }
 
-function matches(device: HardwareDevice, needle: string): boolean {
+/** Every word of the filter occurs in what the user sees (translated values) or the raw data. */
+function matches(i18n: I18n, device: HardwareDevice, needle: string): boolean {
   if (!needle) return true;
-  const haystack = [device.name, device.vendor, device.driver, device.ids, device.location, ...device.details.map((d) => String(d.value.value))]
+  const haystack = [
+    device.name,
+    device.vendor,
+    device.driver,
+    device.ids,
+    device.location,
+    ...device.details.map((d) => String(d.value.value)),
+    ...deviceRows(i18n, device).map((row) => row.value),
+  ]
     .filter(Boolean)
     .join('\n')
     .toLowerCase();
@@ -219,7 +228,7 @@ function Rows({ rows }: { rows: Row[] }) {
 function ReportView({ report, filter }: { report: HardwareReport; filter: string }) {
   const i18n = useI18n();
   const { t } = i18n;
-  const groups = CATEGORIES.map((c) => ({ ...c, devices: report.devices.filter((d) => d.category === c.id && matches(d, filter)) })).filter(
+  const groups = CATEGORIES.map((c) => ({ ...c, devices: report.devices.filter((d) => d.category === c.id && matches(i18n, d, filter)) })).filter(
     (g) => g.devices.length > 0,
   );
   return (
@@ -253,7 +262,11 @@ function ReportView({ report, filter }: { report: HardwareReport; filter: string
         <details key={`${group.id}-${filter ? 'f' : 'n'}`} className="details sc-details hw-group" open={filter ? true : group.open}>
           <summary>
             <span className="hw-group__label">
-              {t(`hardware.category.${group.id}`)} <span className="sc-count">{group.devices.length}</span>
+              {t(`hardware.category.${group.id}`)}{' '}
+              <span className="sc-count">
+                <span aria-hidden="true">{group.devices.length}</span>
+                <span className="sc-visually-hidden">{t('hardware.deviceCount', { count: group.devices.length })}</span>
+              </span>
             </span>
           </summary>
           <ul className="hw-devices">
@@ -295,6 +308,13 @@ export function HardwareDialog({ onClose }: { onClose(): void }) {
     <AppDialog
       open
       variant="wide"
+      // The first Escape clears an active filter, the next one closes the dialog.
+      onEscapeKeyDown={(event) => {
+        if (filter) {
+          event.preventDefault();
+          setFilter('');
+        }
+      }}
       onOpenChange={(open) => (open ? undefined : onClose())}
       title={t('hardware.title')}
       description={t('hardware.description')}

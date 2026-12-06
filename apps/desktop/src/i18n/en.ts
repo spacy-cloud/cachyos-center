@@ -799,6 +799,7 @@ export const en: Record<MessageKey, Message> = {
   'hardware.loading': 'Reading hardware …',
   'hardware.filter': 'Filter devices',
   'hardware.filterPlaceholder': 'Name, vendor, driver or ID',
+  'hardware.deviceCount': { one: '{count} device', other: '{count} devices' },
   'hardware.noMatch': 'No device matches the filter.',
   'hardware.copy': 'Copy as text',
   'hardware.copied': 'Hardware list copied to the clipboard.',

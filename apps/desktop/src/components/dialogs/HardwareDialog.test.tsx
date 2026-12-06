@@ -52,6 +52,23 @@ describe('HardwareDialog', () => {
     expect(screen.getByText('Kein Gerät passt zum Filter.')).toBeInTheDocument();
   });
 
+  it('clears an active filter with the first Escape and closes with the second', async () => {
+    const user = userEvent.setup();
+    mockBackend();
+    const onClose = vi.fn();
+    renderApp(<HardwareDialog onClose={onClose} />);
+
+    const filter = await screen.findByLabelText('Geräte filtern');
+    await user.type(filter, 'Tastatur');
+    expect(screen.queryByText('AD104 [GeForce RTX 4070]')).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(filter).toHaveValue('');
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText('AD104 [GeForce RTX 4070]')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalled();
+  });
+
   it('copies the plain-text listing only on an explicit click', async () => {
     const user = userEvent.setup();
     mockBackend();

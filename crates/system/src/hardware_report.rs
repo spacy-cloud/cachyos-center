@@ -285,7 +285,7 @@ fn cache_size(text: &str) -> Option<u64> {
         'G' => (&t[..t.len() - 1], 1024 * 1024 * 1024),
         _ => (t, 1),
     };
-    num.parse::<u64>().ok().map(|n| n * mult)
+    num.parse::<u64>().ok().and_then(|n| n.checked_mul(mult))
 }
 
 /// Number of CPUs in a list like `0,8` or `0-15`.
@@ -295,7 +295,7 @@ fn cpu_list_len(list: &str) -> u32 {
         .filter(|p| !p.is_empty())
         .map(|part| match part.split_once('-') {
             Some((a, b)) => match (a.parse::<u32>(), b.parse::<u32>()) {
-                (Ok(a), Ok(b)) if b >= a => b - a + 1,
+                (Ok(a), Ok(b)) if b >= a => (b - a).saturating_add(1),
                 _ => 1,
             },
             None => 1,
@@ -408,15 +408,44 @@ fn net_ifaces(net: &Path) -> Vec<NetIface> {
     out
 }
 
+/// USB interface directories are named `<bus>-<port>[.<port>…]:<config>.<interface>`.
+fn usb_interface(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|n| n.to_str())
+        .and_then(|n| n.split_once(':'))
+        .is_some_and(|(port, _)| {
+            port.contains('-')
+                && port
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || b == b'-' || b == b'.')
+        })
+}
+
+/// Interface names derived from the MAC address (`enx…`, `wlx…`) are shortened
+/// to their prefix so the address never reaches the report.
+fn iface_name(name: &str) -> String {
+    match name.get(..3) {
+        Some(prefix @ ("enx" | "wlx"))
+            if name.len() == 15 && name[3..].bytes().all(|b| b.is_ascii_hexdigit()) =>
+        {
+            format!("{prefix}…")
+        }
+        _ => name.to_string(),
+    }
+}
+
 fn attach_ifaces(device: &mut HardwareDevice, path: &Path, ifaces: &[NetIface]) {
     // PCI network functions are the device itself; USB adapters hang one level below
     // (`1-4:1.0`). Bridges above them are not network devices.
-    let own = |i: &&NetIface| i.device == path || i.device.parent() == Some(path);
+    let own = |i: &&NetIface| {
+        i.device == path || (usb_interface(&i.device) && i.device.parent() == Some(path))
+    };
     for iface in ifaces.iter().filter(own) {
         device.category = HardwareCategory::Network;
-        device
-            .details
-            .push(HardwareDetail::text(DetailKey::Interface, &iface.name));
+        device.details.push(HardwareDetail::text(
+            DetailKey::Interface,
+            iface_name(&iface.name),
+        ));
         device.details.push(HardwareDetail::tag(
             DetailKey::Connection,
             if iface.wireless { "wifi" } else { "ethernet" },
@@ -626,7 +655,10 @@ fn storage(roots: &Roots) -> Vec<HardwareDevice> {
         };
         let mut details = Vec::new();
         if let Some(sectors) = attr(&dir, "size").and_then(|s| s.parse::<u64>().ok()) {
-            details.push(HardwareDetail::bytes(DetailKey::Size, sectors * 512));
+            details.push(HardwareDetail::bytes(
+                DetailKey::Size,
+                sectors.saturating_mul(512),
+            ));
         }
         details.push(HardwareDetail::tag(DetailKey::Transport, transport));
         if let Some(rot) = attr(&dir.join("queue"), "rotational") {
@@ -707,7 +739,8 @@ pub fn parse_edid(raw: &[u8]) -> Option<Edid> {
             // Monitor name; 0xff (serial number) is deliberately skipped.
             let text: String = d[5..18]
                 .iter()
-                .take_while(|b| **b != 0x0a)
+                .take_while(|b| **b != 0x0a && **b != 0)
+                .filter(|b| b.is_ascii_graphic() || **b == b' ')
                 .map(|b| char::from(*b))
                 .collect();
             let text = text.trim().to_string();
@@ -952,6 +985,20 @@ pub fn input_from(devices: &str) -> Vec<HardwareDevice> {
 
 // ---- Power supplies and batteries ----------------------------------------------------
 
+/// Name of a power supply when it is a plain kernel name (`BAT0`, `AC`, `ADP1`).
+/// Peripherals are named after their identity (`hid-<MAC>-battery`,
+/// `ps-controller-battery-<MAC>`, `hid-<serial>-battery`); those are dropped.
+fn supply_id(id: &str) -> Option<String> {
+    (!id.is_empty()
+        && id.len() <= 12
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+        && !id.starts_with("hid-")
+        && !id.contains("battery"))
+    .then(|| id.to_string())
+}
+
 fn power(roots: &Roots) -> Vec<HardwareDevice> {
     let mut out = Vec::new();
     for dir in sorted_entries(&roots.sys.join("class/power_supply")) {
@@ -960,6 +1007,7 @@ fn power(roots: &Roots) -> Vec<HardwareDevice> {
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
         let kind = attr(&dir, "type").unwrap_or_default();
+        let safe_id = supply_id(&id);
         let mut details = Vec::new();
         if let Some(scope) = attr(&dir, "scope") {
             details.push(HardwareDetail::tag(
@@ -997,16 +1045,17 @@ fn power(roots: &Roots) -> Vec<HardwareDevice> {
         out.push(HardwareDevice {
             category: HardwareCategory::Power,
             name: attr(&dir, "model_name").unwrap_or_else(|| {
-                if kind.is_empty() {
-                    id.clone()
-                } else {
-                    format!("{kind} {id}")
-                }
+                [kind.as_str(), safe_id.as_deref().unwrap_or("")]
+                    .iter()
+                    .filter(|p| !p.is_empty())
+                    .copied()
+                    .collect::<Vec<_>>()
+                    .join(" ")
             }),
             vendor: attr(&dir, "manufacturer").filter(|m| !placeholder(m)),
             driver: None,
             ids: None,
-            location: Some(id),
+            location: safe_id,
             details,
         });
     }

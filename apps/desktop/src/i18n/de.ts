@@ -816,6 +816,7 @@ export const de = {
   'hardware.loading': 'Hardware wird ausgelesen …',
   'hardware.filter': 'Geräte filtern',
   'hardware.filterPlaceholder': 'Name, Hersteller, Treiber oder ID',
+  'hardware.deviceCount': { one: '{count} Gerät', other: '{count} Geräte' },
   'hardware.noMatch': 'Kein Gerät passt zum Filter.',
   'hardware.copy': 'Als Text kopieren',
   'hardware.copied': 'Hardwareliste in die Zwischenablage kopiert.',
