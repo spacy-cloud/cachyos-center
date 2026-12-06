@@ -11,6 +11,7 @@
     "allow-get-app-info",
     "allow-get-dashboard",
     "allow-get-system-info",
+    "allow-get-hardware-report",
     "allow-get-hyprland-info",
     "allow-get-updates",
     "allow-check-updates",

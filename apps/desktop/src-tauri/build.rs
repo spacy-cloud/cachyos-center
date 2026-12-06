@@ -6,6 +6,7 @@ fn main() {
         "get_app_info",
         "get_dashboard",
         "get_system_info",
+        "get_hardware_report",
         "get_hyprland_info",
         "get_updates",
         "check_updates",

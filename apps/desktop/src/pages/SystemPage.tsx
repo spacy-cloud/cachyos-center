@@ -1,4 +1,4 @@
-import { ClipboardCopy, Cpu, HardDrive, Layers, MemoryStick, Monitor, Package, Server, TriangleAlert } from 'lucide-react';
+import { ClipboardCopy, Cpu, HardDrive, Layers, MemoryStick, Monitor, Package, ScanSearch, Server, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 
 import { api } from '../api/client';
@@ -6,6 +6,7 @@ import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { DiagnosticDialog } from '../components/dialogs/DiagnosticDialog';
+import { HardwareDialog } from '../components/dialogs/HardwareDialog';
 import { KeyValue, KeyValueList } from '../components/KeyValue';
 import { Notice } from '../components/Notice';
 import { PageHeader } from '../components/PageHeader';
@@ -21,6 +22,7 @@ export function SystemPage() {
   const { t, fmt } = useI18n();
   const status = useStatus();
   const [diagnosticOpen, setDiagnosticOpen] = useState(false);
+  const [hardwareOpen, setHardwareOpen] = useState(false);
   const system = useResource('system', () => api.getSystemInfo(), status.activityVersion);
   const health = useResource('health', () => api.getHealth(), status.activityVersion);
   const info = system.data;
@@ -31,9 +33,14 @@ export function SystemPage() {
         title={t('system.title')}
         subtitle={t('system.subtitle')}
         actions={
-          <Button variant="primary" icon={<ClipboardCopy />} onClick={() => setDiagnosticOpen(true)}>
-            {t('system.diagnose')}
-          </Button>
+          <>
+            <Button icon={<ScanSearch />} onClick={() => setHardwareOpen(true)}>
+              {t('system.hardware')}
+            </Button>
+            <Button variant="primary" icon={<ClipboardCopy />} onClick={() => setDiagnosticOpen(true)}>
+              {t('system.diagnose')}
+            </Button>
+          </>
         }
       />
       {system.error ? <ErrorState error={system.error} onRetry={system.reload} /> : null}
@@ -188,6 +195,7 @@ export function SystemPage() {
       </div>
 
       {diagnosticOpen ? <DiagnosticDialog onClose={() => setDiagnosticOpen(false)} /> : null}
+      {hardwareOpen ? <HardwareDialog onClose={() => setHardwareOpen(false)} /> : null}
     </div>
   );
 }

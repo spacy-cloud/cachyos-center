@@ -4,6 +4,7 @@
 //! values instead of errors, so the UI can always render a system page.
 
 pub mod hardware;
+pub mod hardware_report;
 pub mod health;
 pub mod hyprland;
 pub mod news;

@@ -11,6 +11,10 @@ import type { PackageSummary } from '../bindings/PackageSummary';
 import type { PlanEntry } from '../bindings/PlanEntry';
 import type { RepositoryInfo } from '../bindings/RepositoryInfo';
 import type { Settings } from '../bindings/Settings';
+import type { DetailKey } from '../bindings/DetailKey';
+import type { HardwareDetail } from '../bindings/HardwareDetail';
+import type { HardwareDevice } from '../bindings/HardwareDevice';
+import type { HardwareReport } from '../bindings/HardwareReport';
 import type { SystemInfo } from '../bindings/SystemInfo';
 import type { TransactionPlan } from '../bindings/TransactionPlan';
 import type { UpdateCandidate } from '../bindings/UpdateCandidate';
@@ -566,4 +570,196 @@ export function mcpHostConfig(binaryPath: string): string {
     null,
     2,
   );
+}
+
+/** Sample hardware for the browser demo (a generic desktop, no real machine). */
+export function buildHardwareReport(now: number): HardwareReport {
+  const text = (key: DetailKey, value: string): HardwareDetail => ({ key, value: { kind: 'text', value } });
+  const tag = (key: DetailKey, value: string): HardwareDetail => ({ key, value: { kind: 'tag', value } });
+  const bytes = (key: DetailKey, value: number): HardwareDetail => ({ key, value: { kind: 'bytes', value } });
+  const flag = (key: DetailKey, value: boolean): HardwareDetail => ({ key, value: { kind: 'flag', value } });
+  const pci = (name: string, vendor: string, driver: string | null, ids: string, address: string, details: HardwareDetail[]): HardwareDevice => ({
+    category: 'pci',
+    name,
+    vendor,
+    driver,
+    ids: `pci ${ids}`,
+    location: `PCI ${address}`,
+    details,
+  });
+  const amd = 'Advanced Micro Devices, Inc. [AMD]';
+  return {
+    machine: {
+      systemVendor: 'Micro-Star International Co., Ltd.',
+      systemProduct: 'MS-7E26',
+      systemVersion: '1.0',
+      boardVendor: 'Micro-Star International Co., Ltd.',
+      boardName: 'MAG B650 TOMAHAWK WIFI (MS-7E26)',
+      boardVersion: '1.0',
+      firmwareVendor: 'American Megatrends International, LLC.',
+      firmwareVersion: '1.A0',
+      firmwareDate: '08/15/2026',
+      chassis: 'desktop',
+    },
+    cpu: {
+      model: 'AMD Ryzen 7 7700 8-Core Processor',
+      vendor: 'AuthenticAMD',
+      family: 25,
+      modelNumber: 97,
+      stepping: 2,
+      microcode: '0xa601209',
+      sockets: 1,
+      cores: 8,
+      threads: 16,
+      maxMhz: 5389,
+      minMhz: 545,
+      caches: [
+        { level: 1, kind: 'Data', sizeBytes: 32 * 1024, sharedBy: 2 },
+        { level: 1, kind: 'Instruction', sizeBytes: 32 * 1024, sharedBy: 2 },
+        { level: 2, kind: 'Unified', sizeBytes: 1024 * 1024, sharedBy: 2 },
+        { level: 3, kind: 'Unified', sizeBytes: 32 * 1024 * 1024, sharedBy: 16 },
+      ],
+      isaLevel: 'x86-64-v4',
+      virtualization: 'AMD-V',
+    },
+    memory: { totalBytes: 32 * 1024 ** 3, swapTotalBytes: 16 * 1024 ** 3 },
+    devices: [
+      {
+        category: 'gpu',
+        name: 'AD104 [GeForce RTX 4070]',
+        vendor: 'NVIDIA Corporation',
+        driver: 'nvidia',
+        ids: 'pci 10de:2786',
+        location: 'PCI 0000:01:00.0',
+        details: [
+          text('class', 'VGA compatible controller'),
+          text('subsystem', 'Micro-Star International Co., Ltd. [MSI]'),
+          text('revision', 'a1'),
+          text('pciLink', 'x16 · 16.0 GT/s PCIe'),
+          text('driverVersion', '620.85.02'),
+        ],
+      },
+      {
+        category: 'gpu',
+        name: 'Raphael',
+        vendor: amd,
+        driver: 'amdgpu',
+        ids: 'pci 1002:164e',
+        location: 'PCI 0000:12:00.0',
+        details: [text('class', 'VGA compatible controller'), bytes('vram', 512 * 1024 ** 2)],
+      },
+      {
+        category: 'display',
+        name: 'DELL U2723QE',
+        vendor: 'Dell Inc.',
+        driver: null,
+        ids: 'edid DELA0B1',
+        location: 'DP-1',
+        details: [text('preferredMode', '3840 × 2160 @ 60 Hz'), text('screenSize', '60 × 34 cm (≈ 27″)'), text('manufactureYear', '2023')],
+      },
+      {
+        category: 'storage',
+        name: 'Samsung SSD 990 PRO 2TB',
+        vendor: null,
+        driver: 'nvme',
+        ids: null,
+        location: 'nvme0n1',
+        details: [bytes('size', 2_000_398_934_016), tag('transport', 'nvme'), tag('media', 'ssd'), flag('removable', false), text('firmware', '4B2QJXD7')],
+      },
+      {
+        category: 'storage',
+        name: 'ST2000DM008-2UB102',
+        vendor: null,
+        driver: 'ahci',
+        ids: null,
+        location: 'sda',
+        details: [bytes('size', 2_000_398_934_016), tag('transport', 'sata'), tag('media', 'hdd'), flag('removable', false), text('firmware', '0001')],
+      },
+      {
+        category: 'network',
+        name: 'RTL8125 2.5GbE Controller',
+        vendor: 'Realtek Semiconductor Co., Ltd.',
+        driver: 'r8169',
+        ids: 'pci 10ec:8125',
+        location: 'PCI 0000:0e:00.0',
+        details: [text('class', 'Ethernet controller'), text('interface', 'enp14s0'), tag('connection', 'ethernet'), text('speed', '1000 Mbit/s'), tag('state', 'up')],
+      },
+      {
+        category: 'network',
+        name: 'Wi-Fi 6E(802.11ax) AX210/AX1675* 2x2 [Typhoon Peak]',
+        vendor: 'Intel Corporation',
+        driver: 'iwlwifi',
+        ids: 'pci 8086:2725',
+        location: 'PCI 0000:0f:00.0',
+        details: [text('class', 'Network controller'), text('interface', 'wlan0'), tag('connection', 'wifi'), tag('state', 'down')],
+      },
+      {
+        category: 'audio',
+        name: 'HD-Audio Generic',
+        vendor: null,
+        driver: 'HDA-Intel',
+        ids: null,
+        location: 'ALSA card 1',
+        details: [tag('connection', 'pci')],
+      },
+      {
+        category: 'audio',
+        name: 'USB Audio Device',
+        vendor: null,
+        driver: 'USB-Audio',
+        ids: null,
+        location: 'ALSA card 2',
+        details: [tag('connection', 'usb')],
+      },
+      {
+        category: 'usb',
+        name: 'USB Receiver',
+        vendor: 'Logitech',
+        driver: 'usbhid',
+        ids: 'usb 046d:c547',
+        location: 'USB 1-4',
+        details: [text('usbVersion', '2.00'), text('speed', '12 Mbit/s')],
+      },
+      {
+        category: 'usb',
+        name: 'AX210 Bluetooth',
+        vendor: 'Intel Corp.',
+        driver: 'btusb',
+        ids: 'usb 8087:0032',
+        location: 'USB 1-7',
+        details: [text('usbVersion', '2.01'), text('speed', '12 Mbit/s')],
+      },
+      {
+        category: 'input',
+        name: 'Logitech USB Receiver',
+        vendor: null,
+        driver: null,
+        ids: '046d:c547',
+        location: null,
+        details: [tag('connection', 'usb'), tag('inputKind', 'keyboard,mouse')],
+      },
+      {
+        category: 'input',
+        name: 'Power Button',
+        vendor: null,
+        driver: null,
+        ids: null,
+        location: null,
+        details: [tag('connection', 'host'), tag('inputKind', 'keyboard')],
+      },
+      {
+        category: 'power',
+        name: 'G502 X',
+        vendor: 'Logitech',
+        driver: null,
+        ids: null,
+        location: 'hidpp_battery_0',
+        details: [tag('scope', 'device'), tag('status', 'discharging'), text('capacity', '70 %')],
+      },
+      pci('Raphael/Granite Ridge Root Complex', amd, null, '1022:14d8', '0000:00:00.0', [text('class', 'Host bridge')]),
+      pci('600 Series Chipset USB 3.2 Controller', amd, 'xhci_hcd', '1022:43f7', '0000:0c:00.0', [text('class', 'USB controller'), text('pciLink', 'x1 · 16.0 GT/s PCIe')]),
+      pci('600 Series Chipset SATA Controller', amd, 'ahci', '1022:43f6', '0000:0d:00.0', [text('class', 'SATA controller')]),
+    ],
+    collectedAt: now,
+  };
 }

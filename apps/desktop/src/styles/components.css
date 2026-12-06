@@ -652,6 +652,59 @@
   max-height: 50vh;
 }
 
+/* Hardware report: overview blocks side by side, then one expander per device group. */
+.hw-report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-3);
+}
+
+.hw-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--sc-space-4) var(--sc-space-6);
+  padding-bottom: var(--sc-space-3);
+  border-bottom: var(--sc-rule-thin) solid var(--sc-hair);
+}
+
+.hw-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-2);
+  min-width: 0;
+}
+
+.hw-group__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-space-2);
+}
+
+.hw-devices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  gap: var(--sc-space-3) var(--sc-space-6);
+  margin: 0 0 var(--sc-space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.hw-device {
+  min-width: 0;
+  padding-top: var(--sc-space-2);
+  border-top: var(--sc-rule-thin) solid var(--sc-rule);
+}
+
+.hw-device__name {
+  margin: 0 0 var(--sc-space-1);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.hw-device .kv__row {
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+}
+
 /* Tables ---------------------------------------------------------------- */
 
 /* The framework's spec table; package names, repositories and versions never break
@@ -789,10 +842,17 @@
   min-width: var(--cc-dialog-min-width);
 }
 
+/* Wide dialogs hold long listings (hardware report). */
+.dialog--wide {
+  width: min(64rem, calc(100vw - 2rem));
+  height: calc(100dvh - 2rem);
+}
+
 /* Below the minimum width the dialog becomes a full-screen sheet. */
 @media (max-width: 37em) {
   .dialog,
-  .dialog--transaction {
+  .dialog--transaction,
+  .dialog--wide {
     top: 0;
     left: 0;
     width: 100vw;
