@@ -378,6 +378,8 @@ struct NetIface {
     wireless: bool,
     speed_mbit: Option<u32>,
     state: Option<String>,
+    /// PCI or USB device the interface belongs to, see [`assign_owners`].
+    owner: Option<PathBuf>,
 }
 
 fn net_ifaces(net: &Path) -> Vec<NetIface> {
@@ -403,22 +405,10 @@ fn net_ifaces(net: &Path) -> Vec<NetIface> {
             device,
             speed_mbit,
             state,
+            owner: None,
         });
     }
     out
-}
-
-/// USB interface directories are named `<bus>-<port>[.<port>…]:<config>.<interface>`.
-fn usb_interface(path: &Path) -> bool {
-    path.file_name()
-        .and_then(|n| n.to_str())
-        .and_then(|n| n.split_once(':'))
-        .is_some_and(|(port, _)| {
-            port.contains('-')
-                && port
-                    .bytes()
-                    .all(|b| b.is_ascii_digit() || b == b'-' || b == b'.')
-        })
 }
 
 /// Interface names derived from the MAC address (`enx…`, `wlx…`) are shortened
@@ -434,12 +424,42 @@ fn iface_name(name: &str) -> String {
     }
 }
 
+/// Assigns every interface to the nearest PCI or USB device above it (or the
+/// device itself). PCI functions own their interface directly, USB adapters via
+/// their interface directory (`1-4:1.0`), virtio-net and Broadcom WLAN via a
+/// sub-bus (`virtio0`, `bcma0:1`). Only the device and its direct parent are
+/// considered, so bridges above a network card never match.
+fn assign_owners(ifaces: &mut [NetIface], devices: &BTreeSet<PathBuf>) {
+    for iface in ifaces {
+        iface.owner = iface
+            .device
+            .ancestors()
+            // The device itself or its direct parent; deeper interfaces (Thunderbolt
+            // host-to-host below the controller) belong to no listed device.
+            .take(2)
+            .find(|p| devices.contains(*p))
+            .map(Path::to_path_buf);
+    }
+}
+
+/// Canonical paths of the PCI devices and USB devices (no interfaces, no root hubs).
+fn bus_devices(roots: &Roots) -> BTreeSet<PathBuf> {
+    let pci = sorted_entries(&roots.sys.join("bus/pci/devices"));
+    let usb = sorted_entries(&roots.sys.join("bus/usb/devices"))
+        .into_iter()
+        .filter(|d| {
+            d.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| !n.contains(':') && !n.starts_with("usb"))
+        });
+    pci.into_iter()
+        .chain(usb)
+        .filter_map(|d| std::fs::canonicalize(d).ok())
+        .collect()
+}
+
 fn attach_ifaces(device: &mut HardwareDevice, path: &Path, ifaces: &[NetIface]) {
-    // PCI network functions are the device itself; USB adapters hang one level below
-    // (`1-4:1.0`). Bridges above them are not network devices.
-    let own = |i: &&NetIface| {
-        i.device == path || (usb_interface(&i.device) && i.device.parent() == Some(path))
-    };
+    let own = |i: &&NetIface| i.owner.as_deref() == Some(path);
     for iface in ifaces.iter().filter(own) {
         device.category = HardwareCategory::Network;
         device.details.push(HardwareDetail::text(
@@ -988,6 +1008,12 @@ pub fn input_from(devices: &str) -> Vec<HardwareDevice> {
 /// Name of a power supply when it is a plain kernel name (`BAT0`, `AC`, `ADP1`).
 /// Peripherals are named after their identity (`hid-<MAC>-battery`,
 /// `ps-controller-battery-<MAC>`, `hid-<serial>-battery`); those are dropped.
+fn has_hex_run(text: &str, len: usize) -> bool {
+    text.as_bytes()
+        .split(|b| !b.is_ascii_hexdigit())
+        .any(|run| run.len() >= len)
+}
+
 fn supply_id(id: &str) -> Option<String> {
     (!id.is_empty()
         && id.len() <= 12
@@ -995,7 +1021,8 @@ fn supply_id(id: &str) -> Option<String> {
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
         && !id.starts_with("hid-")
-        && !id.contains("battery"))
+        && !id.contains("battery")
+        && !has_hex_run(id, 6))
     .then(|| id.to_string())
 }
 
@@ -1045,12 +1072,17 @@ fn power(roots: &Roots) -> Vec<HardwareDevice> {
         out.push(HardwareDevice {
             category: HardwareCategory::Power,
             name: attr(&dir, "model_name").unwrap_or_else(|| {
-                [kind.as_str(), safe_id.as_deref().unwrap_or("")]
+                let name = [kind.as_str(), safe_id.as_deref().unwrap_or("")]
                     .iter()
                     .filter(|p| !p.is_empty())
                     .copied()
                     .collect::<Vec<_>>()
-                    .join(" ")
+                    .join(" ");
+                if name.is_empty() {
+                    "Power supply".to_string()
+                } else {
+                    name
+                }
             }),
             vendor: attr(&dir, "manufacturer").filter(|m| !placeholder(m)),
             driver: None,
@@ -1071,7 +1103,8 @@ pub fn collect_from(roots: &Roots) -> HardwareReport {
     let usb_ids = UsbIds::parse(&read(roots.hwdata.join("usb.ids")));
     let pnp = pnp_names(&read(roots.hwdata.join("pnp.ids")));
     let nvidia = nvidia_version(&read(roots.proc.join("driver/nvidia/version")));
-    let ifaces = net_ifaces(&roots.sys.join("class/net"));
+    let mut ifaces = net_ifaces(&roots.sys.join("class/net"));
+    assign_owners(&mut ifaces, &bus_devices(roots));
     let memory = memory_from(&read(roots.proc.join("meminfo")));
 
     let mut devices = Vec::new();
