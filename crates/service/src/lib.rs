@@ -378,7 +378,6 @@ impl AppCore {
         }
     }
 
-    /// Sanitized diagnostic report for review and copying.
     /// Security overview of the last `days` days (1, 7 or 30).
     pub fn security_report(&self, days: u32) -> AppResult<SecurityReport> {
         if !SECURITY_PERIODS.contains(&days) {
@@ -411,6 +410,7 @@ impl AppCore {
         security_export::export_to(document, format, &dir, &work)
     }
 
+    /// Sanitized diagnostic report for review and copying.
     pub fn diagnostic_report(&self) -> String {
         let system = self.system_info();
         let health = self.health_report();

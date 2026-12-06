@@ -819,7 +819,7 @@ export const de = {
   'security.reportTitle': 'Sicherheitsbericht',
   'security.fileStem': 'Sicherheitsbericht',
   'security.meta.host': 'Rechner: {host}',
-  'security.meta.period': 'Zeitraum: {from} – {to} ({days} Tage)',
+  'security.meta.period': 'Zeitraum: {from} – {to} ({period})',
   'security.meta.created': 'Erstellt: {date}',
   'security.meta.generator': 'Automatisch erstellt von cachyos-center, ohne Root-Rechte. Enthält Benutzernamen und IP-Adressen; vor dem Weitergeben prüfen.',
   'security.none': 'keine',
@@ -859,6 +859,7 @@ export const de = {
   'security.finding.firewall': 'Firewall aktiv: {names}.',
   'security.finding.noSshFailures': 'Keine fehlgeschlagenen SSH-Anmeldungen im Zeitraum.',
   'security.finding.secureBootOn': 'Secure Boot ist aktiv.',
+  'security.finding.sshConfigIncomplete': 'Nicht alle sshd-Konfigurationsdateien sind lesbar; als Standardwert gezeigte Einstellungen können dort überschrieben sein.',
   'security.summary.ssh': 'SSH: {logins} erfolgreiche, {failures} fehlgeschlagene Anmeldungen',
   'security.summary.sudo': 'sudo: {commands} Befehle, {refused} abgelehnt',
   'security.summary.firewallOn': 'Firewall: {names} aktiv',
@@ -884,6 +885,7 @@ export const de = {
   'security.network.noFirewall': 'Keine Firewall installiert.',
   'security.network.rulesHint': 'Die Firewall-Regeln selbst sind nur mit Root-Rechten lesbar (z. B. sudo ufw status verbose).',
   'security.network.listening': 'Offene Ports',
+  'security.network.more': { one: '{count} weiterer offener Port nicht gezeigt.', other: '{count} weitere offene Ports nicht gezeigt.' },
   'security.network.processHint': 'Prozesse sind nur für eigene Programme bekannt; Systemdienste erscheinen ohne Namen.',
   'security.exposure.all': 'alle Netze',
   'security.exposure.address': 'eine Adresse',
@@ -943,6 +945,7 @@ export const de = {
   'security.export.open': 'Öffnen',
   'security.export.reveal': 'Im Ordner zeigen',
   'security.export.failed': 'Export fehlgeschlagen',
+  'security.export.openFailed': 'Bericht konnte nicht geöffnet werden',
 
   // Activity page
   'activity.title': 'Aktivität',

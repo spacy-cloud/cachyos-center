@@ -72,6 +72,9 @@ pub struct SshOverview {
     pub enabled: bool,
     pub active: bool,
     pub settings: Vec<SshSetting>,
+    /// Every sshd configuration file was readable. Otherwise values shown as
+    /// default may be overridden in a file the user cannot read.
+    pub config_complete: bool,
     /// Key types in `~/.ssh/authorized_keys` (`ssh-ed25519`, …); comments are not read.
     pub authorized_keys: Vec<String>,
     pub logins: Vec<SshLogin>,
@@ -360,7 +363,7 @@ impl ReportDocument {
             || !self
                 .file_stem
                 .chars()
-                .all(|c| c.is_alphanumeric() || matches!(c, '-' | '_'))
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
         {
             return invalid("invalid file name");
         }

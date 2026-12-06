@@ -55,7 +55,13 @@ const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 const setting = (report: SecurityReport, name: string) => report.ssh.settings.find((s) => s.name === name)?.value.toLowerCase();
 
 /** Ports that only answer service discovery in the LAN and are no remote access. */
-const DISCOVERY = new Set(['mDNS', 'LLMNR', 'SSDP', 'DHCP']);
+const DISCOVERY = new Set(['mDNS', 'LLMNR', 'SSDP', 'DHCP', 'DHCPv6']);
+/** Start of the kernel's ephemeral port range: unnamed UDP sockets there are clients (browsers, games). */
+const EPHEMERAL = 32768;
+/** Most rows shown in a table; the backend accepts at most 2000 in total. */
+const MAX_TABLE_ROWS = 300;
+/** Most services named in one finding. */
+const MAX_NAMED = 12;
 
 function reachable(report: SecurityReport) {
   return report.listening.filter((s) => s.exposure !== 'local');
@@ -66,6 +72,8 @@ function reachableServices(report: SecurityReport): string[] {
   const seen = new Set<string>();
   for (const s of reachable(report)) {
     if (s.service && DISCOVERY.has(s.service)) continue;
+    if (s.protocol === 'udp' && (s.port === 546 || s.port === 547)) continue;
+    if (s.protocol === 'udp' && !s.service && s.port >= EPHEMERAL) continue;
     seen.add(`${s.port}/${s.protocol.toUpperCase()}${s.service ? ` (${s.service})` : ''}`);
   }
   return [...seen];
@@ -93,7 +101,7 @@ export function securityFindings(i18n: I18n, report: SecurityReport): Finding[] 
   if (ssh.active) {
     if (setting(report, 'PermitRootLogin') === 'yes') add('danger', 'security.finding.sshRootPassword');
     if (setting(report, 'PermitEmptyPasswords') === 'yes') add('danger', 'security.finding.sshEmptyPasswords');
-    if (setting(report, 'PasswordAuthentication') === 'yes') add('warning', 'security.finding.sshPassword');
+    if (setting(report, 'PasswordAuthentication') === 'yes') add(ssh.configComplete ? 'warning' : 'info', 'security.finding.sshPassword');
   }
   const failures = sum(ssh.failures.map((f) => f.count));
   if (failures > 0) {
@@ -112,7 +120,12 @@ export function securityFindings(i18n: I18n, report: SecurityReport): Finding[] 
   }
   if (report.pendingUpdates !== null && report.pendingUpdates > 0) add('info', 'security.finding.updates', { count: report.pendingUpdates });
 
-  if (services.length > 0) add('info', 'security.finding.reachable', { count: services.length, services: fmt.list(services) });
+  if (services.length > 0) {
+    const named = services.slice(0, MAX_NAMED);
+    const rest = services.length - named.length;
+    const list = rest > 0 ? `${named.join(', ')} ${t('common.more', { count: rest })}` : fmt.list(named);
+    add('info', 'security.finding.reachable', { count: services.length, services: list });
+  }
   if (report.hardening.secureBoot === 'setupMode') add('warning', 'security.finding.secureBootSetup');
   if (report.hardening.secureBoot === 'disabled') add('info', 'security.finding.secureBootOff');
   if (report.hardening.encryption.some((m) => m.encrypted === false)) add('info', 'security.finding.notEncrypted');
@@ -120,7 +133,11 @@ export function securityFindings(i18n: I18n, report: SecurityReport): Finding[] 
   if (kernel.length > 0) add('info', 'security.finding.kernel', { names: fmt.list(kernel.map((k) => k.name)) });
 
   if (firewallActive.length > 0) add('success', 'security.finding.firewall', { names: fmt.list(firewallActive) });
-  if (ssh.active && failures === 0 && report.journal.access === 'full') add('success', 'security.finding.noSshFailures');
+  // Only when the journal covers the whole period; otherwise silence proves nothing.
+  const journalComplete =
+    report.journal.access === 'full' && !report.journal.truncated && report.journal.oldestEntry !== null && report.journal.oldestEntry <= report.since;
+  if (ssh.active && failures === 0 && journalComplete) add('success', 'security.finding.noSshFailures');
+  if (ssh.active && !ssh.configComplete) add('info', 'security.finding.sshConfigIncomplete');
   if (report.hardening.secureBoot === 'enabled') add('success', 'security.finding.secureBootOn');
 
   const order: Record<FindingTone, number> = { danger: 0, warning: 1, info: 2, success: 3 };
@@ -261,12 +278,13 @@ export function buildSecurityView(i18n: I18n, report: SecurityReport, days: Secu
   );
   network.push({ kind: 'paragraph', text: t('security.network.rulesHint') });
   network.push({ kind: 'subheading', text: t('security.network.listening') });
+  const shown = report.listening.slice(0, MAX_TABLE_ROWS);
   network.push(
-    report.listening.length > 0
+    shown.length > 0
       ? table(
           t('security.network.listening'),
           [t('security.col.protocol'), t('security.col.address'), t('security.col.port'), t('security.col.service'), t('security.col.process'), t('security.col.reachable')],
-          report.listening.map((s) => [
+          shown.map((s) => [
             text(s.protocol.toUpperCase()),
             mono(s.address),
             mono(s.port),
@@ -278,6 +296,9 @@ export function buildSecurityView(i18n: I18n, report: SecurityReport, days: Secu
         )
       : none('security.none'),
   );
+  if (report.listening.length > shown.length) {
+    network.push({ kind: 'paragraph', text: t('security.network.more', { count: report.listening.length - shown.length }) });
+  }
   network.push({ kind: 'paragraph', text: t('security.network.processHint') });
 
   // ---- Hardening
@@ -350,7 +371,7 @@ export function buildSecurityView(i18n: I18n, report: SecurityReport, days: Secu
     title: t('security.reportTitle'),
     meta: [
       ...(report.host ? [t('security.meta.host', { host: report.host })] : []),
-      t('security.meta.period', { from: fmt.dateTime(report.since), to: fmt.dateTime(report.until), days }),
+      t('security.meta.period', { from: fmt.dateTime(report.since), to: fmt.dateTime(report.until), period: t('security.periodDays', { count: days }) }),
       t('security.meta.created', { date: fmt.dateTime(report.collectedAt) }),
     ],
     findings: securityFindings(i18n, report),

@@ -591,6 +591,7 @@ export function buildSecurityReport(now: number, days: number): SecurityReport {
         { name: 'PermitEmptyPasswords', value: 'no', explicit: false },
         { name: 'X11Forwarding', value: 'no', explicit: false },
       ],
+      configComplete: true,
       authorizedKeys: ['ssh-ed25519', 'ssh-ed25519'],
       logins: [
         { user: 'demo', method: 'publickey', address: '192.168.178.24', count: 14 * scale, last: now - 2 * h },

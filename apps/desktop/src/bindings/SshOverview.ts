@@ -9,6 +9,11 @@ export type SshOverview = {
  */
 installed: boolean, enabled: boolean, active: boolean, settings: Array<SshSetting>, 
 /**
+ * Every sshd configuration file was readable. Otherwise values shown as
+ * default may be overridden in a file the user cannot read.
+ */
+configComplete: boolean, 
+/**
  * Key types in `~/.ssh/authorized_keys` (`ssh-ed25519`, …); comments are not read.
  */
 authorizedKeys: Array<string>, logins: Array<SshLogin>, failures: Array<SshFailure>, };

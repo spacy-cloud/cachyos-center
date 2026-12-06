@@ -22,12 +22,28 @@ const PDF_TIMEOUT: Duration = Duration::from_secs(120);
 
 // ---- Markdown ------------------------------------------------------------------------
 
-/// Escapes Markdown syntax in plain text (one line).
+/// Escapes Markdown syntax in plain text (one line). Besides CommonMark this
+/// covers Obsidian comments (`%%`) and autolinks (`https://`, `www.`), since
+/// user names from failed SSH logins are chosen by the attacker.
 pub fn md(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
-    for c in text.chars() {
+    let chars: Vec<char> = text.chars().collect();
+    for (i, &c) in chars.iter().enumerate() {
+        let next = |k: usize| chars.get(i + k).copied();
+        let autolink = (c == ':' && next(1) == Some('/') && next(2) == Some('/'))
+            || (c == '.'
+                && i >= 3
+                && chars[i - 3..i]
+                    .iter()
+                    .collect::<String>()
+                    .eq_ignore_ascii_case("www"));
         match c {
-            '\\' | '`' | '*' | '_' | '[' | ']' | '<' | '>' | '#' | '|' | '~' | '!' | '$' => {
+            '\\' | '`' | '*' | '_' | '[' | ']' | '<' | '>' | '#' | '|' | '~' | '!' | '$' | '%'
+            | '&' | '=' => {
+                out.push('\\');
+                out.push(c);
+            }
+            ':' | '.' if autolink => {
                 out.push('\\');
                 out.push(c);
             }
@@ -174,6 +190,27 @@ pub fn required_packages(engine: &str) -> Vec<&'static str> {
     list
 }
 
+/// Like [`tex`], but allows line breaks inside long words (addresses, user
+/// names) so they never run into the next table column.
+pub fn tex_cell(text: &str, latin1_only: bool) -> String {
+    let mut out = String::new();
+    let mut run = 0usize;
+    for c in text.chars() {
+        out.push_str(&tex(&c.to_string(), latin1_only));
+        if c.is_whitespace() {
+            run = 0;
+            continue;
+        }
+        run += 1;
+        // A break point after separators and every 10 characters of a long word;
+        // `\discretionary` breaks without a hyphen and only when needed.
+        if matches!(c, ':' | '.' | '/' | '-' | '_' | '@' | ',') || run.is_multiple_of(10) {
+            out.push_str("\\discretionary{}{}{}");
+        }
+    }
+    out
+}
+
 pub fn render_latex(doc: &ReportDocument, engine: &str) -> String {
     let latin1 = engine == "pdflatex";
     let t = |s: &str| tex(s, latin1);
@@ -237,14 +274,18 @@ pub fn render_latex(doc: &ReportDocument, engine: &str) -> String {
                     "{{\\small\\begin{{longtable}}{{{}}}\n\\hline\n",
                     col.repeat(n)
                 ));
+                // Every cell starts with `{}`: after `\\tabularnewline` a leading `[`
+                // or `*` (attacker-chosen user names) would otherwise be read as
+                // an optional argument or the star form.
                 let row = |cells: &[String], bold: bool| {
                     cells
                         .iter()
                         .map(|c| {
+                            let text = tex_cell(c, latin1);
                             if bold {
-                                format!("\\textbf{{{}}}", t(c))
+                                format!("{{}}\\textbf{{{text}}}")
                             } else {
-                                t(c)
+                                format!("{{}}{text}")
                             }
                         })
                         .collect::<Vec<_>>()
@@ -376,16 +417,38 @@ pub fn support() -> AppResult<ExportSupport> {
     })
 }
 
-/// First free `<stem>.<ext>`, `<stem>-2.<ext>`, ….
-fn free_path(dir: &Path, stem: &str, ext: &str) -> PathBuf {
-    let first = dir.join(format!("{stem}.{ext}"));
-    if !first.exists() {
-        return first;
+/// Writes `bytes` to the first free `<stem>.<ext>`, `<stem>-2.<ext>`, ….
+/// `create_new` never follows a symlink (not even a dangling one) and never
+/// overwrites an existing report.
+fn write_new(dir: &Path, stem: &str, ext: &str, bytes: &[u8]) -> AppResult<PathBuf> {
+    use std::io::Write;
+    for i in 1..10_000 {
+        let path = if i == 1 {
+            dir.join(format!("{stem}.{ext}"))
+        } else {
+            dir.join(format!("{stem}-{i}.{ext}"))
+        };
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+        {
+            Ok(mut file) => {
+                file.write_all(bytes).map_err(|e| {
+                    AppError::internal(format!("cannot write {}: {e}", path.display()))
+                })?;
+                return Ok(path);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => {
+                return Err(AppError::internal(format!(
+                    "cannot write {}: {e}",
+                    path.display()
+                )));
+            }
+        }
     }
-    (2..1000)
-        .map(|i| dir.join(format!("{stem}-{i}.{ext}")))
-        .find(|p| !p.exists())
-        .unwrap_or(first)
+    Err(AppError::unavailable("too many reports with the same name"))
 }
 
 fn compile_pdf(doc: &ReportDocument, work: &Path) -> AppResult<PathBuf> {
@@ -455,19 +518,14 @@ pub fn export_to(
         .map_err(|e| AppError::internal(format!("cannot create {}: {e}", dir.display())))?;
     match format {
         ExportFormat::Markdown => {
-            let path = free_path(dir, &doc.file_stem, "md");
-            std::fs::write(&path, render_markdown(doc))
-                .map_err(|e| AppError::internal(format!("cannot write {}: {e}", path.display())))?;
-            Ok(path)
+            write_new(dir, &doc.file_stem, "md", render_markdown(doc).as_bytes())
         }
         ExportFormat::Pdf => {
             let _ = std::fs::remove_dir_all(work);
             let result = compile_pdf(doc, work).and_then(|pdf| {
-                let path = free_path(dir, &doc.file_stem, "pdf");
-                std::fs::copy(&pdf, &path).map_err(|e| {
-                    AppError::internal(format!("cannot write {}: {e}", path.display()))
-                })?;
-                Ok(path)
+                let bytes = std::fs::read(&pdf)
+                    .map_err(|e| AppError::internal(format!("cannot read the PDF: {e}")))?;
+                write_new(dir, &doc.file_stem, "pdf", &bytes)
             });
             let _ = std::fs::remove_dir_all(work);
             result

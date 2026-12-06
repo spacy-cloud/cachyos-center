@@ -142,11 +142,39 @@ fn journalctl(args: &[String]) -> Option<process::Output> {
     process::run(cmd, Duration::from_secs(20), 64 * 1024 * 1024)
 }
 
+/// Groups whose members may read the whole system journal (systemd's ACL).
+const JOURNAL_GROUPS: [&str; 3] = ["wheel", "adm", "systemd-journal"];
+
+/// Whether the process may read the system journal: root, or a member of
+/// `wheel`, `adm` or `systemd-journal` (`/proc/self/status` + `/etc/group`).
+pub fn journal_readable(status: &str, group: &str) -> bool {
+    let field = |name: &str| {
+        status
+            .lines()
+            .find_map(|l| l.strip_prefix(name))
+            .map(|v| v.split_whitespace().map(str::to_string).collect::<Vec<_>>())
+            .unwrap_or_default()
+    };
+    if field("Uid:").first().map(String::as_str) == Some("0") {
+        return true;
+    }
+    let mut gids = field("Groups:");
+    gids.extend(field("Gid:").into_iter().take(1));
+    group.lines().any(|line| {
+        let f: Vec<&str> = line.split(':').collect();
+        f.len() >= 3 && JOURNAL_GROUPS.contains(&f[0]) && gids.iter().any(|g| g == f[2])
+    })
+}
+
 /// Reads the relevant entries of the period from the system journal.
-pub fn read_journal(since: Timestamp, until: Timestamp) -> (JournalCoverage, Vec<JournalEntry>) {
+pub fn read_journal(
+    roots: &Roots,
+    since: Timestamp,
+    until: Timestamp,
+) -> (JournalCoverage, Vec<JournalEntry>) {
+    // No `--quiet`: it suppresses the warning about inaccessible system journals.
     let base = vec![
         "--no-pager".to_string(),
-        "--quiet".to_string(),
         "--output=json".to_string(),
         "--output-fields=MESSAGE,SYSLOG_IDENTIFIER,_COMM".to_string(),
         format!("--since=@{since}"),
@@ -176,7 +204,12 @@ pub fn read_journal(since: Timestamp, until: Timestamp) -> (JournalCoverage, Vec
         );
     };
     let stderr = String::from_utf8_lossy(&out.stderr);
-    let access = if stderr.contains("not seeing messages from other users and the system")
+    let groups_ok = journal_readable(
+        &read(roots.proc.join("self/status")).unwrap_or_default(),
+        &read(roots.etc.join("group")).unwrap_or_default(),
+    );
+    let access = if !groups_ok
+        || stderr.contains("not seeing messages from other users and the system")
         || stderr.contains("insufficient permissions")
     {
         JournalAccess::Limited
@@ -273,10 +306,16 @@ pub fn summarize(entries: &[JournalEntry]) -> JournalSummary {
             && let Some((user, rest)) = m.split_once(" : ")
         {
             let entry = sudo.entry(clean(user.trim())).or_insert((0, 0, e.time));
-            if rest.contains("incorrect password attempt") || rest.contains("NOT in sudoers") {
-                entry.1 += 1;
-            } else if rest.contains("COMMAND=") {
-                entry.0 += 1;
+            // An executed command starts with its fields (`TTY=…`, `PWD=…`); a
+            // refusal starts with the reason ("command not allowed", "3 incorrect
+            // password attempts", "user NOT in sudoers", …).
+            let first = rest.split(';').next().unwrap_or("").trim();
+            if rest.contains("COMMAND=") {
+                if first.contains('=') {
+                    entry.0 += 1;
+                } else {
+                    entry.1 += 1;
+                }
             }
             entry.2 = entry.2.max(e.time);
         }
@@ -400,11 +439,28 @@ fn expand_include(pattern: &str, ssh_dir: &Path) -> Vec<PathBuf> {
     files
 }
 
-/// Collects global options (first value wins, like sshd). `Match` blocks end the
-/// global part of a file.
-fn read_sshd(path: &Path, ssh_dir: &Path, depth: u8, out: &mut HashMap<String, String>) -> bool {
-    let Some(text) = read(path) else {
-        return false;
+/// Options sshd collects from every line instead of taking the first value.
+const SSH_MULTI: [&str; 4] = ["port", "listenaddress", "allowusers", "allowgroups"];
+
+#[derive(Default)]
+struct SshdValues {
+    values: HashMap<String, String>,
+    /// An existing (included) file could not be read; defaults may be wrong.
+    incomplete: bool,
+}
+
+/// Collects global options (first value wins, like sshd; `Port`, `ListenAddress`,
+/// `AllowUsers` and `AllowGroups` accumulate). `Match` blocks end the global
+/// part of a file.
+fn read_sshd(path: &Path, ssh_dir: &Path, depth: u8, out: &mut SshdValues) -> bool {
+    let text = match std::fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(e) => {
+            if e.kind() != std::io::ErrorKind::NotFound {
+                out.incomplete = true;
+            }
+            return false;
+        }
     };
     for line in text.lines() {
         let line = line.trim();
@@ -440,18 +496,37 @@ fn read_sshd(path: &Path, ssh_dir: &Path, depth: u8, out: &mut HashMap<String, S
         } else {
             key
         };
-        out.entry(key).or_insert_with(|| value.to_string());
+        if SSH_MULTI.contains(&key.as_str()) {
+            let entry = out.values.entry(key).or_default();
+            for v in value.split_whitespace() {
+                if !entry.split(' ').any(|e| e == v) {
+                    if !entry.is_empty() {
+                        entry.push(' ');
+                    }
+                    entry.push_str(v);
+                }
+            }
+        } else {
+            out.values.entry(key).or_insert_with(|| value.to_string());
+        }
     }
     true
 }
 
 pub fn sshd_settings(etc: &Path) -> Vec<SshSetting> {
+    sshd_config(etc).0
+}
+
+/// Effective options and whether every configuration file was readable.
+pub fn sshd_config(etc: &Path) -> (Vec<SshSetting>, bool) {
     let ssh_dir = etc.join("ssh");
-    let mut values = HashMap::new();
-    if !read_sshd(&ssh_dir.join("sshd_config"), &ssh_dir, 0, &mut values) {
-        return Vec::new();
+    let mut read_values = SshdValues::default();
+    if !read_sshd(&ssh_dir.join("sshd_config"), &ssh_dir, 0, &mut read_values) {
+        return (Vec::new(), !read_values.incomplete);
     }
-    SSH_OPTIONS
+    let complete = !read_values.incomplete;
+    let values = read_values.values;
+    let settings = SSH_OPTIONS
         .iter()
         .filter_map(
             |(name, default)| match values.get(&name.to_ascii_lowercase()) {
@@ -467,7 +542,39 @@ pub fn sshd_settings(etc: &Path) -> Vec<SshSetting> {
                 }),
             },
         )
-        .collect()
+        .collect();
+    (settings, complete)
+}
+
+/// Whitespace-separated tokens; quoted option values (`command="…"`) stay inside
+/// their token, so text in them is never taken for a key type.
+fn key_tokens(line: &str) -> Vec<String> {
+    let mut tokens = Vec::new();
+    let mut current = String::new();
+    let mut quoted = false;
+    let mut escaped = false;
+    for c in line.chars() {
+        if escaped {
+            current.push(c);
+            escaped = false;
+        } else if c == '\\' && quoted {
+            current.push(c);
+            escaped = true;
+        } else if c == '"' {
+            quoted = !quoted;
+            current.push(c);
+        } else if c.is_whitespace() && !quoted {
+            if !current.is_empty() {
+                tokens.push(std::mem::take(&mut current));
+            }
+        } else {
+            current.push(c);
+        }
+    }
+    if !current.is_empty() {
+        tokens.push(current);
+    }
+    tokens
 }
 
 /// Key types of `authorized_keys`; options and comments are skipped.
@@ -476,9 +583,10 @@ pub fn authorized_key_types(text: &str) -> Vec<String> {
         .map(str::trim)
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
         .filter_map(|l| {
-            l.split_whitespace()
+            key_tokens(l)
+                .into_iter()
                 .find(|t| t.starts_with("ssh-") || t.starts_with("ecdsa-") || t.starts_with("sk-"))
-                .map(clean)
+                .map(|t| clean(&t))
         })
         .collect()
 }
@@ -517,6 +625,7 @@ pub fn service_name(protocol: &str, port: u16) -> Option<&'static str> {
         (_, 22) => "SSH",
         (_, 53) => "DNS",
         ("udp", 67 | 68) => "DHCP",
+        ("udp", 546 | 547) => "DHCPv6",
         ("tcp", 80 | 8080) => "HTTP",
         ("tcp", 443) => "HTTPS",
         (_, 111) => "rpcbind",
@@ -900,7 +1009,7 @@ pub fn accounts_from(passwd: &str, group: &str) -> Vec<Account> {
 /// Collects the report for the last `days` days (journal part included).
 pub fn collect(roots: &Roots, days: u32, now: Timestamp) -> SecurityReport {
     let since = now - i64::from(days.clamp(1, 90)) * 86_400;
-    let (journal, entries) = read_journal(since, now);
+    let (journal, entries) = read_journal(roots, since, now);
     collect_with(
         roots,
         since,
@@ -928,6 +1037,11 @@ pub fn collect_with(
     firewall: Vec<FirewallService>,
     (installed, enabled, active): (bool, bool, bool),
 ) -> SecurityReport {
+    let settings = if installed {
+        sshd_config(&roots.etc)
+    } else {
+        (Vec::new(), true)
+    };
     let authorized_keys = roots
         .home
         .as_ref()
@@ -943,11 +1057,8 @@ pub fn collect_with(
             installed,
             enabled,
             active,
-            settings: if installed {
-                sshd_settings(&roots.etc)
-            } else {
-                Vec::new()
-            },
+            settings: settings.0,
+            config_complete: settings.1,
             authorized_keys,
             logins: summary.ssh_logins.clone(),
             failures: summary.ssh_failures.clone(),

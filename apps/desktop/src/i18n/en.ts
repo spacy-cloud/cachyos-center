@@ -802,7 +802,7 @@ export const en: Record<MessageKey, Message> = {
   'security.reportTitle': 'Security report',
   'security.fileStem': 'Security-report',
   'security.meta.host': 'Computer: {host}',
-  'security.meta.period': 'Period: {from} – {to} ({days} days)',
+  'security.meta.period': 'Period: {from} – {to} ({period})',
   'security.meta.created': 'Created: {date}',
   'security.meta.generator': 'Created automatically by cachyos-center without root. Contains user names and IP addresses; review before sharing.',
   'security.none': 'none',
@@ -842,6 +842,7 @@ export const en: Record<MessageKey, Message> = {
   'security.finding.firewall': 'Firewall active: {names}.',
   'security.finding.noSshFailures': 'No failed SSH logins in the period.',
   'security.finding.secureBootOn': 'Secure Boot is active.',
+  'security.finding.sshConfigIncomplete': 'Not every sshd configuration file is readable; settings shown as default may be overridden there.',
   'security.summary.ssh': 'SSH: {logins} successful, {failures} failed logins',
   'security.summary.sudo': 'sudo: {commands} commands, {refused} refused',
   'security.summary.firewallOn': 'Firewall: {names} active',
@@ -867,6 +868,7 @@ export const en: Record<MessageKey, Message> = {
   'security.network.noFirewall': 'No firewall installed.',
   'security.network.rulesHint': 'The firewall rules themselves need root to read (e.g. sudo ufw status verbose).',
   'security.network.listening': 'Open ports',
+  'security.network.more': { one: '{count} more open port not shown.', other: '{count} more open ports not shown.' },
   'security.network.processHint': 'Processes are only known for your own programs; system services appear without a name.',
   'security.exposure.all': 'all networks',
   'security.exposure.address': 'one address',
@@ -926,6 +928,7 @@ export const en: Record<MessageKey, Message> = {
   'security.export.open': 'Open',
   'security.export.reveal': 'Show in folder',
   'security.export.failed': 'Export failed',
+  'security.export.openFailed': 'The report could not be opened',
 
   // Activity page
   'activity.title': 'Activity',

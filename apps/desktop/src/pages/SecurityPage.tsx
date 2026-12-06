@@ -96,11 +96,22 @@ export function SecurityPage() {
   const report = useResource(`security-${days}`, () => api.getSecurityReport(days));
   const support = useResource('security-export-support', () => api.getSecurityExportSupport());
   const [exported, setExported] = useState<ExportState>({ busy: null, path: null, error: null });
+  const [openError, setOpenError] = useState<AppError | null>(null);
+  const openExport = async (reveal: boolean) => {
+    if (!exported.path) return;
+    setOpenError(null);
+    try {
+      await api.openSecurityExport(exported.path, reveal);
+    } catch (error) {
+      setOpenError(normalizeError(error));
+    }
+  };
   const view = useMemo(() => (report.data ? buildSecurityView(i18n, report.data, days) : null), [i18n, report.data, days]);
 
   const exportAs = async (format: ExportFormat) => {
     if (!view || !report.data) return;
     setExported({ busy: format, path: null, error: null });
+    setOpenError(null);
     try {
       const result = await api.exportSecurityReport(toReportDocument(i18n, view, report.data), format);
       setExported({ busy: null, path: result.path, error: null });
@@ -151,10 +162,10 @@ export function SecurityPage() {
           title={t('security.export.saved')}
           actions={
             <>
-              <Button icon={<FileText />} onClick={() => void api.openSecurityExport(exported.path ?? '', false)}>
+              <Button icon={<FileText />} onClick={() => void openExport(false)}>
                 {t('security.export.open')}
               </Button>
-              <Button icon={<FolderOpen />} onClick={() => void api.openSecurityExport(exported.path ?? '', true)}>
+              <Button icon={<FolderOpen />} onClick={() => void openExport(true)}>
                 {t('security.export.reveal')}
               </Button>
             </>
@@ -164,6 +175,7 @@ export function SecurityPage() {
         </Notice>
       ) : null}
       {exported.error ? <ErrorPanel error={exported.error} title={t('security.export.failed')} announce /> : null}
+      {openError ? <ErrorPanel error={openError} title={t('security.export.openFailed')} announce /> : null}
       {report.error ? <ErrorPanel error={report.error} onRetry={report.reload} /> : null}
       {!view && !report.error ? <LoadingState label={t('security.loading')} /> : null}
       {view ? (
