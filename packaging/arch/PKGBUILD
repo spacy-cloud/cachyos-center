@@ -24,7 +24,7 @@ depends=(
   'dbus'
   'systemd'
   'curl'
-  'sqlite'
+  'sqlite>=3.54.0'
   'gtk3'
   'webkit2gtk-4.1'
   'libsoup3'
