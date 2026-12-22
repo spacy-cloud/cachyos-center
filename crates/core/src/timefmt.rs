@@ -55,8 +55,9 @@ fn offset_secs(s: &str) -> Option<i64> {
     if rest.len() != 4 {
         return None;
     }
-    let h = num(&rest[..2])?;
-    let m = num(&rest[2..])?;
+    // `get` instead of slicing: the four bytes may contain a multi-byte character.
+    let h = num(rest.get(..2)?)?;
+    let m = num(rest.get(2..)?)?;
     Some(sign * (h * 3600 + m * 60))
 }
 
@@ -181,5 +182,15 @@ mod tests {
         assert_eq!(c, a);
         assert!(parse_rfc2822("yesterday").is_none());
         assert!(parse_rfc2822("Tue, 32 Sep 2026 09:09:27 +0000").is_none());
+    }
+
+    #[test]
+    fn non_ascii_offsets_are_rejected_without_panic() {
+        // Four bytes, but "é" is two of them: slicing at byte 2 used to panic.
+        assert!(parse_rfc2822("Tue, 22 Sep 2026 09:09:27 +1é1").is_none());
+        assert!(parse_rfc2822("Tue, 22 Sep 2026 09:09:27 -é12").is_none());
+        assert!(parse_rfc2822("Tue, 22 Sep 2026 09:09:27 +€1").is_none());
+        assert!(parse_pacman("2026-09-30T18:24:13+1é1").is_none());
+        assert!(parse_pacman("2026-09-30T18:24:13+02é").is_none());
     }
 }

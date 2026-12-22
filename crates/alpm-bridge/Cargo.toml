@@ -16,7 +16,6 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 alpm.workspace = true
-pacmanconf.workspace = true
 cachyos-center-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true

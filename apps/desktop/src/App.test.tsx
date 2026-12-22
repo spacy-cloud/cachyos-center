@@ -69,6 +69,15 @@ describe('package action guards', () => {
   });
 });
 
+describe('failed update check', () => {
+  it('separates the last attempt from the last successful check', async () => {
+    mockBackend('offline');
+    renderApp(<UpdatesPage />);
+    const line = await screen.findByText(/^Letzter Versuch: .+ · Letzte erfolgreiche Prüfung: .+$/);
+    expect(line.tagName).toBe('P');
+  });
+});
+
 describe('GUI restart during an operation', () => {
   it('resumes the live view of a running operation', async () => {
     mockBackend();
