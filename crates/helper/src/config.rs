@@ -125,6 +125,12 @@ impl HelperConfig {
         self.state_dir.join("operations")
     }
 
+    /// Held (exclusive `flock`) by a running scheduled preflight, so that the daemon can tell
+    /// a running preflight from an interrupted one.
+    pub fn preflight_lock_file(&self) -> PathBuf {
+        self.state_dir.join("preflight.lock")
+    }
+
     pub fn policy_file(&self) -> PathBuf {
         self.config_dir.join("auto-update.toml")
     }

@@ -95,6 +95,64 @@ impl Run<'_> {
     }
 }
 
+/// Longest wait for the preflight lock. The daemon holds it (shared) only while it recovers
+/// operations at start, which takes milliseconds.
+const PREFLIGHT_LOCK_WAIT: Duration = Duration::from_secs(3);
+
+/// Opens the preflight lock file: root only (0600, also fixed on an existing file), never
+/// through a symlink.
+pub fn open_preflight_lock(path: &Path) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let file = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .mode(0o600)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+        .open(path)?;
+    ensure_regular_file(&file)?;
+    file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
+    Ok(file)
+}
+
+/// The lock must be a regular file: `O_NONBLOCK` keeps a FIFO from blocking the open, this
+/// check refuses it (and devices) afterwards.
+pub fn ensure_regular_file(file: &std::fs::File) -> std::io::Result<()> {
+    if file.metadata()?.is_file() {
+        Ok(())
+    } else {
+        Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "the preflight lock is not a regular file",
+        ))
+    }
+}
+
+/// Opens and locks the preflight lock file exclusively. Waits at most
+/// [`PREFLIGHT_LOCK_WAIT`]; a lock held longer means another preflight is running.
+pub fn hold_preflight_lock(path: &Path) -> std::io::Result<std::fs::File> {
+    let file = open_preflight_lock(path)?;
+    let deadline = Instant::now() + PREFLIGHT_LOCK_WAIT;
+    loop {
+        match file.try_lock() {
+            Ok(()) => return Ok(file),
+            Err(std::fs::TryLockError::WouldBlock) if Instant::now() < deadline => {
+                std::thread::sleep(Duration::from_millis(100));
+            }
+            Err(std::fs::TryLockError::WouldBlock) => {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::WouldBlock,
+                    "the preflight lock is held by another process",
+                ));
+            }
+            Err(std::fs::TryLockError::Error(e)) => return Err(e),
+        }
+    }
+}
+
 /// Runs the scheduled task once. Returns the process exit code.
 pub async fn run(config: &HelperConfig) -> i32 {
     let policy = match read_policy(&config.policy_file()) {
@@ -108,6 +166,15 @@ pub async fn run(config: &HelperConfig) -> i32 {
         tracing::info!("automatic updates are off; nothing to do");
         return 0;
     }
+    // Held until the end of the run: the daemon's recovery leaves operations of a running
+    // preflight alone instead of marking them as failed.
+    let _running = match hold_preflight_lock(&config.preflight_lock_file()) {
+        Ok(file) => file,
+        Err(e) => {
+            tracing::error!("cannot take the preflight lock: {e}");
+            return 1;
+        }
+    };
     let kind = if policy.policy == AutoUpdatePolicy::NotifyOnly {
         OperationKind::UpdateCheck
     } else {

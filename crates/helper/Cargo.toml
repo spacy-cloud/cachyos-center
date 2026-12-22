@@ -28,6 +28,7 @@ zbus.workspace = true
 zbus_polkit.workspace = true
 
 [dev-dependencies]
+rustix.workspace = true
 tempfile.workspace = true
 
 [lints]

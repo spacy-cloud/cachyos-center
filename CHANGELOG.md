@@ -36,6 +36,12 @@ Alle nennenswerten Änderungen dieses Projekts. Format angelehnt an
 - Der Cache-Hinweis richtet sich nach dem, was `paccache -r` tatsächlich freigeben würde (alle
   außer den drei neuesten Versionen je Paket, Versionsvergleich wie `vercmp`), nicht mehr nach
   der Gesamtgröße. Vorher blieb er auch nach dem Aufräumen stehen.
+- Abbrechen, dessen Polkit-Freigabe erst nach dem Beginn der Installation kam, meldete Erfolg,
+  obwohl installiert wurde. Abbruch und Commit-Beginn entscheiden jetzt unter derselben Sperre;
+  ein zu später Abbruch wird abgelehnt.
+- Startete die App den Helper, während der geplante Preflight lief, markierte der Helper dessen
+  Vorgang als „fehlgeschlagen“. Ein laufender Preflight bleibt jetzt unangetastet; er hält dafür
+  eine Sperrdatei (`/var/lib/cachyos-center/preflight.lock`).
 
 ### Sicherheit
 - Jede schreibende Helper-Methode prüft den Bus-Absender per Polkit, auch das Abbrechen (eigene
