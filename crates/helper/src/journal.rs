@@ -21,6 +21,12 @@ pub const KEEP: usize = 50;
 pub struct RecoveryState {
     /// Size of the pacman log before the commit step started.
     pub pacman_log_offset: Option<u64>,
+    /// Device and inode of the pacman log at that moment (detects rotation).
+    #[serde(default)]
+    pub pacman_log_file: Option<(u64, u64)>,
+    /// Fingerprint of the log bytes before the offset (detects in-place truncation).
+    #[serde(default)]
+    pub pacman_log_tail: Option<u64>,
     /// Transient unit of the running step.
     pub unit: Option<String>,
     /// Unix uid of the caller who started the operation.
@@ -173,6 +179,8 @@ mod tests {
                 pacman_log_offset: Some(42),
                 unit: None,
                 initiator_uid: Some(1000),
+                pacman_log_file: None,
+                pacman_log_tail: None,
             },
         )
         .unwrap();

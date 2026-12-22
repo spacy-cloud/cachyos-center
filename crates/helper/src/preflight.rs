@@ -7,7 +7,7 @@
 //!   Blocked gates end the run as `NeedsAttention` without preparing
 //!   anything; the policy stays active.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -166,7 +166,12 @@ async fn prepare(run: &mut Run<'_>, policy: &AutoUpdateConfig, packages: Package
     if !reasons.is_empty() {
         return run.needs_attention(&reasons);
     }
-    if !wait_for_package_manager(Path::new("/var/lib/pacman/db.lck"), PACKAGE_MANAGER_WAIT).await {
+    // `DBPath` from pacman.conf; the default only when the configuration cannot be read.
+    let db_lock = packages.config().map_or_else(
+        |_| PathBuf::from("/var/lib/pacman/db.lck"),
+        cachyos_center_packages::config::lock_file,
+    );
+    if !wait_for_package_manager(&db_lock, PACKAGE_MANAGER_WAIT).await {
         reasons.push("another package manager is still running after 10 minutes".into());
     }
     if power::status().stable() == Some(false) {
