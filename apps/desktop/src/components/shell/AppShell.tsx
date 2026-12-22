@@ -4,6 +4,7 @@ import { useI18n } from '../../i18n';
 import { watchFocusLoss } from '../../lib/focus';
 import { ActivityPage } from '../../pages/ActivityPage';
 import { DashboardPage } from '../../pages/DashboardPage';
+import { SecurityPage } from '../../pages/SecurityPage';
 import { SettingsPage } from '../../pages/SettingsPage';
 import { SoftwarePage } from '../../pages/SoftwarePage';
 import { SystemPage } from '../../pages/SystemPage';
@@ -21,6 +22,8 @@ function Page({ page }: { page: PageId }) {
       return <SoftwarePage />;
     case 'system':
       return <SystemPage />;
+    case 'security':
+      return <SecurityPage />;
     case 'activity':
       return <ActivityPage />;
     case 'settings':

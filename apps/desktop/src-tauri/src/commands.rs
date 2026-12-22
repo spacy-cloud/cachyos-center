@@ -19,6 +19,9 @@ use cachyos_center_core::package::{
 };
 use cachyos_center_core::plan::TransactionPlan;
 use cachyos_center_core::policy::{AutoUpdateConfig, AutoUpdateStatus};
+use cachyos_center_core::security::{
+    ExportFormat, ExportResult, ExportSupport, ReportDocument, SecurityReport,
+};
 use cachyos_center_core::settings::Settings;
 use cachyos_center_core::system::SystemInfo;
 use cachyos_center_core::ui::{AppInfo, McpSetup, OperationLogChunk};
@@ -221,6 +224,51 @@ async fn refine_helper_availability(state: &State<'_, AppState>, status: &mut Au
 #[tauri::command]
 pub async fn get_diagnostic_report(state: State<'_, AppState>) -> CmdResult<String> {
     blocking(&state.core, |core| Ok(core.diagnostic_report())).await
+}
+
+#[tauri::command]
+pub async fn get_security_report(
+    state: State<'_, AppState>,
+    days: u32,
+) -> CmdResult<SecurityReport> {
+    blocking(&state.core, move |core| core.security_report(days)).await
+}
+
+#[tauri::command]
+pub async fn get_security_export_support(state: State<'_, AppState>) -> CmdResult<ExportSupport> {
+    blocking(&state.core, |core| core.security_export_support()).await
+}
+
+#[tauri::command]
+pub async fn export_security_report(
+    state: State<'_, AppState>,
+    document: ReportDocument,
+    format: ExportFormat,
+) -> CmdResult<ExportResult> {
+    blocking(&state.core, move |core| {
+        let path = core.export_security_report(&document, format)?;
+        Ok(ExportResult {
+            path: path.to_string_lossy().into_owned(),
+        })
+    })
+    .await
+}
+
+/// Opens an exported report, or its folder with `reveal`. Only files in the
+/// export folder are accepted.
+#[tauri::command]
+pub async fn open_security_export(app: AppHandle, path: String, reveal: bool) -> CmdResult<()> {
+    let dir = cachyos_center_service::security_export::export_dir()?;
+    let file = std::path::PathBuf::from(&path);
+    if !cachyos_center_service::security_export::is_export(&file, &dir) {
+        return Err(AppError::invalid("not an export of this app"));
+    }
+    let result = if reveal {
+        app.opener().reveal_item_in_dir(&file)
+    } else {
+        app.opener().open_path(path, None::<&str>)
+    };
+    result.map_err(|e| AppError::unavailable(format!("cannot open the export: {e}")))
 }
 
 fn mcp_binary() -> Option<String> {

@@ -1,4 +1,4 @@
-import { CircleArrowUp, CircleCheck, Cpu, FileClock, LayoutDashboard, LoaderCircle, Menu, OctagonAlert, Package, Settings, X } from 'lucide-react';
+import { CircleArrowUp, CircleCheck, Cpu, FileClock, LayoutDashboard, LoaderCircle, Menu, OctagonAlert, Package, Settings, ShieldCheck, X } from 'lucide-react';
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
 
 import { useI18n, type MessageKey } from '../../i18n';
@@ -13,6 +13,7 @@ const NAV: readonly { page: PageId; label: MessageKey; icon: ReactNode }[] = [
   { page: 'updates', label: 'nav.updates', icon: <CircleArrowUp /> },
   { page: 'software', label: 'nav.software', icon: <Package /> },
   { page: 'system', label: 'nav.system', icon: <Cpu /> },
+  { page: 'security', label: 'nav.security', icon: <ShieldCheck /> },
   { page: 'activity', label: 'nav.activity', icon: <FileClock /> },
   { page: 'settings', label: 'nav.settings', icon: <Settings /> },
 ];

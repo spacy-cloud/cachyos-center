@@ -22,6 +22,7 @@ pub mod paths;
 pub mod plan;
 pub mod policy;
 pub mod sanitize;
+pub mod security;
 pub mod settings;
 pub mod system;
 pub mod timefmt;

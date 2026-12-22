@@ -10,6 +10,7 @@ import type { PackageRecord } from '../bindings/PackageRecord';
 import type { PackageSummary } from '../bindings/PackageSummary';
 import type { PlanEntry } from '../bindings/PlanEntry';
 import type { RepositoryInfo } from '../bindings/RepositoryInfo';
+import type { SecurityReport } from '../bindings/SecurityReport';
 import type { Settings } from '../bindings/Settings';
 import type { SystemInfo } from '../bindings/SystemInfo';
 import type { TransactionPlan } from '../bindings/TransactionPlan';
@@ -566,4 +567,98 @@ export function mcpHostConfig(binaryPath: string): string {
     null,
     2,
   );
+}
+
+/** Demo security report: generic host, documentation IP ranges (RFC 5737), no real data. */
+export function buildSecurityReport(now: number, days: number): SecurityReport {
+  const h = 3600;
+  const scale = Math.max(1, Math.round(days / 7));
+  return {
+    host: 'cachyos-desktop',
+    since: now - days * 86_400,
+    until: now,
+    journal: { access: 'full', oldestEntry: now - 12 * 86_400, truncated: false },
+    ssh: {
+      installed: true,
+      enabled: true,
+      active: true,
+      settings: [
+        { name: 'Port', value: '22', explicit: false },
+        { name: 'PermitRootLogin', value: 'prohibit-password', explicit: false },
+        { name: 'PasswordAuthentication', value: 'yes', explicit: false },
+        { name: 'KbdInteractiveAuthentication', value: 'no', explicit: true },
+        { name: 'PubkeyAuthentication', value: 'yes', explicit: false },
+        { name: 'PermitEmptyPasswords', value: 'no', explicit: false },
+        { name: 'X11Forwarding', value: 'no', explicit: false },
+      ],
+      configComplete: true,
+      authorizedKeys: ['ssh-ed25519', 'ssh-ed25519'],
+      logins: [
+        { user: 'demo', method: 'publickey', address: '192.168.178.24', count: 14 * scale, last: now - 2 * h },
+        { user: 'demo', method: 'publickey', address: '192.168.178.31', count: 3 * scale, last: now - 30 * h },
+      ],
+      failures: [
+        { user: 'admin', address: '203.0.113.57', invalidUser: true, count: 12 * scale, last: now - 5 * h },
+        { user: 'root', address: '198.51.100.9', invalidUser: false, count: 7 * scale, last: now - 9 * h },
+        { user: 'ubuntu', address: '203.0.113.57', invalidUser: true, count: 4 * scale, last: now - 5 * h },
+        { user: 'demo', address: '192.168.178.31', invalidUser: false, count: 1, last: now - 31 * h },
+      ],
+    },
+    sudo: [{ user: 'demo', commands: 23 * scale, refused: 1, last: now - h }],
+    authFailures: [
+      { service: 'sudo', user: 'root', count: 1, last: now - 26 * h },
+      { service: 'hyprlock', user: 'demo', count: 2, last: now - 50 * h },
+    ],
+    sessions: [
+      { user: 'demo', count: 9 * scale, last: now - 3 * h },
+      { user: 'greeter', count: 4 * scale, last: now - 20 * h },
+    ],
+    listening: [
+      { protocol: 'tcp', address: '0.0.0.0', port: 22, exposure: 'all', service: 'SSH', process: null },
+      { protocol: 'tcp', address: '::', port: 22, exposure: 'all', service: 'SSH', process: null },
+      { protocol: 'tcp', address: '0.0.0.0', port: 11434, exposure: 'all', service: 'Ollama', process: null },
+      { protocol: 'tcp', address: '::', port: 1716, exposure: 'all', service: 'KDE Connect', process: 'kdeconnectd' },
+      { protocol: 'udp', address: '0.0.0.0', port: 5353, exposure: 'all', service: 'mDNS', process: null },
+      { protocol: 'tcp', address: '0.0.0.0', port: 27036, exposure: 'all', service: 'Steam', process: 'steam' },
+      { protocol: 'tcp', address: '192.168.178.20', port: 8080, exposure: 'address', service: 'HTTP', process: 'python3' },
+      { protocol: 'tcp', address: '127.0.0.53', port: 53, exposure: 'local', service: 'DNS', process: null },
+      { protocol: 'tcp', address: '127.0.0.1', port: 631, exposure: 'local', service: 'IPP (Drucken)', process: null },
+    ],
+    firewall: [
+      { name: 'ufw', enabled: true, active: true },
+      { name: 'nftables', enabled: false, active: false },
+    ],
+    hardening: {
+      secureBoot: 'disabled',
+      encryption: [
+        { mount: '/', encrypted: true },
+        { mount: '/home', encrypted: true },
+      ],
+      unencryptedSwap: [],
+      vulnerabilities: [
+        { name: 'gather_data_sampling', status: 'Vulnerable: No microcode', vulnerable: true },
+        { name: 'meltdown', status: 'Not affected', vulnerable: false },
+        { name: 'retbleed', status: 'Mitigation: untrained return thunk; SMT enabled with STIBP protection', vulnerable: false },
+        { name: 'spectre_v2', status: 'Mitigation: Retpolines; IBPB: conditional; STIBP: always-on; RSB filling', vulnerable: false },
+      ],
+      kernel: [
+        { name: 'kernel.kptr_restrict', value: '2', recommended: '>= 1', ok: true },
+        { name: 'kernel.dmesg_restrict', value: '1', recommended: '1', ok: true },
+        { name: 'kernel.unprivileged_bpf_disabled', value: '2', recommended: '>= 1', ok: true },
+        { name: 'kernel.yama.ptrace_scope', value: '0', recommended: '>= 1', ok: false },
+        { name: 'kernel.randomize_va_space', value: '2', recommended: '2', ok: true },
+        { name: 'fs.protected_symlinks', value: '1', recommended: '1', ok: true },
+        { name: 'fs.protected_hardlinks', value: '1', recommended: '1', ok: true },
+        { name: 'net.ipv4.tcp_syncookies', value: '1', recommended: '1', ok: true },
+      ],
+      lsm: ['capability', 'landlock', 'lockdown', 'yama', 'bpf'],
+    },
+    accounts: [
+      { name: 'root', uid: 0, shell: '/usr/bin/bash', admin: true },
+      { name: 'demo', uid: 1000, shell: '/usr/bin/fish', admin: true },
+      { name: 'gast', uid: 1001, shell: '/usr/bin/bash', admin: false },
+    ],
+    pendingUpdates: 12,
+    collectedAt: now,
+  };
 }
