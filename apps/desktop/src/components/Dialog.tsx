@@ -10,12 +10,14 @@ export interface AppDialogProps {
   onOpenChange(open: boolean): void;
   title: ReactNode;
   description?: ReactNode;
-  /** Transaction dialogs enforce a minimum width and become a full-screen sheet below it. */
-  variant?: 'transaction' | 'default';
+  /** Transaction dialogs enforce a minimum width and become a full-screen sheet below it; wide dialogs hold long listings. */
+  variant?: 'transaction' | 'wide' | 'default';
   footer?: ReactNode;
   children?: ReactNode;
   /** Prevents closing while a start request is in flight. */
   locked?: boolean;
+  /** Called before Escape closes the dialog; `preventDefault()` keeps it open. */
+  onEscapeKeyDown?(event: KeyboardEvent): void;
 }
 
 /**
@@ -23,7 +25,7 @@ export interface AppDialogProps {
  * opened from application state, not from a Radix trigger, so the element
  * that had the focus is remembered here and gets it back on close.
  */
-export function AppDialog({ open, onOpenChange, title, description, variant = 'default', footer, children, locked = false }: AppDialogProps) {
+export function AppDialog({ open, onOpenChange, title, description, variant = 'default', footer, children, locked = false, onEscapeKeyDown }: AppDialogProps) {
   const { t } = useI18n();
   const returnFocus = useRef<HTMLElement | null>(null);
   const returnSuccessors = useRef<Successors>(successorsOf(null));
@@ -51,6 +53,7 @@ export function AppDialog({ open, onOpenChange, title, description, variant = 'd
         <RadixDialog.Content
           ref={setContent}
           className={`dialog dialog--${variant}`}
+          onEscapeKeyDown={onEscapeKeyDown}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             // The opener may be gone or disabled by now (e.g. „Installieren“ while the installation runs).

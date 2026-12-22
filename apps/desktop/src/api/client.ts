@@ -29,6 +29,7 @@ import type { PackageRef } from '../bindings/PackageRef';
 import type { PackageSummary } from '../bindings/PackageSummary';
 import type { RepositoryInfo } from '../bindings/RepositoryInfo';
 import type { Settings } from '../bindings/Settings';
+import type { HardwareReport } from '../bindings/HardwareReport';
 import type { SystemInfo } from '../bindings/SystemInfo';
 import type { TransactionPlan } from '../bindings/TransactionPlan';
 import type { UpdateCheckResult } from '../bindings/UpdateCheckResult';
@@ -113,6 +114,7 @@ export interface Api {
   getAppInfo(): Promise<AppInfo>;
   getDashboard(): Promise<Dashboard>;
   getSystemInfo(): Promise<SystemInfo>;
+  getHardwareReport(): Promise<HardwareReport>;
   getHyprlandInfo(): Promise<HyprlandInfo>;
   getUpdates(): Promise<UpdateCheckResult>;
   checkUpdates(): Promise<UpdateCheckResult>;
@@ -158,6 +160,7 @@ export const api: Api = {
   getAppInfo: () => call('get_app_info'),
   getDashboard: () => call('get_dashboard'),
   getSystemInfo: () => call('get_system_info'),
+  getHardwareReport: () => call('get_hardware_report'),
   getHyprlandInfo: () => call('get_hyprland_info'),
   getUpdates: () => call('get_updates'),
   checkUpdates: () => call('check_updates'),

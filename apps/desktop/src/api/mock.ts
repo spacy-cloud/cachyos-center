@@ -53,6 +53,7 @@ import {
   REPOSITORIES,
   UPDATE_DEFS,
   buildActivity,
+  buildHardwareReport,
   buildHyprland,
   buildNewsItems,
   buildRecord,
@@ -1148,6 +1149,7 @@ function validateUrl(url: string): void {
 const LATENCY: Record<string, number> = {
   check_updates: 2500,
   get_diagnostic_report: 500,
+  get_hardware_report: 400,
   plan_install: 700,
   plan_remove: 600,
   set_auto_update_policy: 1200,
@@ -1168,6 +1170,7 @@ const HANDLERS: Record<string, Handler> = {
   get_app_info: (s) => clone(s.appInfo),
   get_dashboard: (s) => dashboard(s),
   get_system_info: (s) => systemInfo(s),
+  get_hardware_report: () => buildHardwareReport(nowSec()),
   get_hyprland_info: (s) => ({ ...clone(s.hyprland), collectedAt: nowSec() }),
   get_updates: (s) => updatesResult(s),
   check_updates: (s) => checkUpdates(s),

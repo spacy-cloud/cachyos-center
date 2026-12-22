@@ -15,6 +15,7 @@ pub mod settings;
 use std::path::Path;
 
 use cachyos_center_core::dashboard::Dashboard;
+use cachyos_center_core::hardware::HardwareReport;
 use cachyos_center_core::health::HealthReport;
 use cachyos_center_core::history::HistoryEntry;
 use cachyos_center_core::hyprland::HyprlandInfo;
@@ -144,6 +145,11 @@ impl AppCore {
 
     pub fn system_info(&self) -> SystemInfo {
         cachyos_center_system::collect(self.pacman_status())
+    }
+
+    /// Full hardware listing (no serial numbers, MAC addresses or UUIDs).
+    pub fn hardware_report(&self) -> HardwareReport {
+        cachyos_center_system::hardware_report::collect()
     }
 
     pub fn hyprland(&self) -> HyprlandInfo {

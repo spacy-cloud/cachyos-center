@@ -7,6 +7,7 @@
 use std::sync::Arc;
 
 use cachyos_center_core::dashboard::Dashboard;
+use cachyos_center_core::hardware::HardwareReport;
 use cachyos_center_core::health::HealthReport;
 use cachyos_center_core::history::HistoryEntry;
 use cachyos_center_core::hyprland::HyprlandInfo;
@@ -106,6 +107,11 @@ pub async fn get_dashboard(state: State<'_, AppState>) -> CmdResult<Dashboard> {
 #[tauri::command]
 pub async fn get_system_info(state: State<'_, AppState>) -> CmdResult<SystemInfo> {
     blocking(&state.core, |core| Ok(core.system_info())).await
+}
+
+#[tauri::command]
+pub async fn get_hardware_report(state: State<'_, AppState>) -> CmdResult<HardwareReport> {
+    blocking(&state.core, |core| Ok(core.hardware_report())).await
 }
 
 #[tauri::command]
