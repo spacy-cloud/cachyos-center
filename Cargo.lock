@@ -465,6 +465,7 @@ dependencies = [
  "cachyos-center-system",
  "clap",
  "libc",
+ "rustix",
  "serde",
  "serde_json",
  "tempfile",

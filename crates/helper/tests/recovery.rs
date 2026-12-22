@@ -178,11 +178,17 @@ fn a_fifo_instead_of_the_preflight_lock_does_not_block_the_recovery() {
     let config = HelperConfig::development(dir.path().to_path_buf());
     let lock = config.preflight_lock_file();
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    let made = std::process::Command::new("mkfifo")
-        .arg(&lock)
-        .status()
-        .unwrap();
-    assert!(made.success());
+    // Created by a system call, not by spawning `mkfifo`: a fork while another test
+    // holds its preflight lock would let the child inherit that lock until its exec,
+    // and the other test would see a "running preflight".
+    rustix::fs::mknodat(
+        rustix::fs::CWD,
+        &lock,
+        rustix::fs::FileType::Fifo,
+        rustix::fs::Mode::from_raw_mode(0o600),
+        0,
+    )
+    .unwrap();
     let (done_tx, done_rx) = std::sync::mpsc::channel();
     let root = dir.path().to_path_buf();
     std::thread::spawn(move || {
