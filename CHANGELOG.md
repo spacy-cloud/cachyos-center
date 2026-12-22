@@ -28,6 +28,8 @@ Alle nennenswerten Änderungen dieses Projekts. Format angelehnt an
   Linie, und eine Karte allein in ihrer Reihe nimmt die ganze Breite ein. Auf der Übersicht stehen
   Updates, Software und Gesundheit nebeneinander, die Systemkarte darunter in voller Breite mit
   zweispaltigen Werten.
+- App-Icon im spacy.cloud-Look: violette Fläche mit dem Zeichen aus der Seitenleiste statt des
+  türkisen Verlaufs.
 
 ### Behoben
 - Aktivität und Diagnosebericht nennen bei Updateprüfungen die Zahl der gefundenen Updates; der
