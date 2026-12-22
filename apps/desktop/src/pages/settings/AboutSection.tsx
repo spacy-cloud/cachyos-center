@@ -22,7 +22,7 @@ export function AboutSection() {
               <Badge tone="neutral" title={t('settings.about.devModeHint')}>
                 {t('settings.about.devMode')}
               </Badge>
-              <span className="sr-only"> ({t('settings.about.devModeHint')})</span>
+              <span className="sc-visually-hidden"> ({t('settings.about.devModeHint')})</span>
             </>
           ) : null}
         </KeyValue>
@@ -31,7 +31,7 @@ export function AboutSection() {
         </KeyValue>
         <KeyValue label={t('settings.about.helper')}>
           {appInfo.helperAvailable ? t('settings.about.helperOk') : t('settings.about.helperMissing')}
-          {appInfo.helperError ? <span className="muted block">{appInfo.helperError}</span> : null}
+          {appInfo.helperError ? <span className="sc-muted block">{appInfo.helperError}</span> : null}
         </KeyValue>
         <KeyValue label={t('settings.about.backend')}>
           {appInfo.backend.state === 'ready' ? (
@@ -48,7 +48,7 @@ export function AboutSection() {
         <ExternalLink url={DOC_URLS.project}>{t('settings.about.repo')}</ExternalLink>
       </p>
       <p>{t('settings.about.community')}</p>
-      <p className="muted">{t('settings.about.license')}</p>
+      <p className="sc-muted">{t('settings.about.license')}</p>
     </Card>
   );
 }

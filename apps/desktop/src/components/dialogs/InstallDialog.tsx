@@ -122,7 +122,7 @@ export function InstallDialog({ target, onClose }: { target: InstallTarget; onCl
           <Notice tone="info">
             <p>{t('plan.systemDbNote')}</p>
           </Notice>
-          <p className="muted">{t('plan.polkitNote')}</p>
+          <p className="sc-muted">{t('plan.polkitNote')}</p>
         </>
       ) : null}
       <GuardNotice message={guard.message} />

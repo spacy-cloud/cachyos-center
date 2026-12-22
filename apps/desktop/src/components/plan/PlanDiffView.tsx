@@ -19,7 +19,7 @@ function DiffGroup({ title, icon, tone, entries, describe }: { title: string; ic
       <ul className="diff-group__list">
         {entries.map((entry) => (
           <li key={`${entry.action}-${entry.name}`}>
-            <span className="mono">{entry.name}</span> <span className="muted">{describe(entry)}</span>
+            <span className="mono">{entry.name}</span> <span className="sc-muted">{describe(entry)}</span>
           </li>
         ))}
       </ul>

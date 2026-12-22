@@ -24,7 +24,7 @@ export function PlanSummary({ plan, hideWarnings = [], packagesOpen = false }: P
   const warnings = plan.warnings.filter((warning) => !hideWarnings.includes(warning.kind));
   return (
     <div className="plan-summary">
-      <h3 className="sr-only">{t('plan.summary')}</h3>
+      <h3 className="sc-visually-hidden">{t('plan.summary')}</h3>
       <dl className="stat-grid">
         {PLAN_ACTIONS.filter((action) => counts[action] > 0).map((action) => (
           <div className="stat" key={action}>
@@ -54,7 +54,7 @@ export function PlanSummary({ plan, hideWarnings = [], packagesOpen = false }: P
         {repositories.length > 0 ? t('plan.sourcesValue', { list: repositories.join(', ') }) : t('plan.sourcesLocal')}
       </p>
       <PlanWarnings warnings={warnings} />
-      <details className="details" open={packagesOpen}>
+      <details className="details sc-details" open={packagesOpen}>
         <summary>{t('plan.packagesToggle', { count: plan.entries.length })}</summary>
         <PlanTable entries={plan.entries} />
       </details>

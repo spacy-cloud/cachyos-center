@@ -42,17 +42,17 @@ export function CatalogTab({
 
   return (
     <div className="list-pane">
-      <p className="muted">{t('software.catalog.hint')}</p>
+      <p className="sc-muted">{t('software.catalog.hint')}</p>
       <div className="toolbar toolbar--wrap">
         <div className="search-field">
-          <label htmlFor={searchId} className="sr-only">
+          <label htmlFor={searchId} className="sc-visually-hidden">
             {t('software.catalog.search')}
           </label>
           <Search className="search-field__icon" aria-hidden="true" />
           <input
             id={searchId}
             type="search"
-            className="input"
+            className="sc-input"
             placeholder={t('software.catalog.searchPlaceholder')}
             value={query}
             maxLength={100}
@@ -87,7 +87,7 @@ export function CatalogTab({
           <EmptyState title={t('software.empty')} />
         ) : (
           <>
-            <p className="muted" aria-live="polite">
+            <p className="sc-muted" aria-live="polite">
               {t('software.catalog.results', { count: results.data.length })}
               {results.data.length >= LIMIT ? ` ${t('software.catalog.limited', { count: LIMIT })}` : ''}
             </p>

@@ -21,7 +21,7 @@ export function StartupError({ error, onRetry }: { error: AppError; onRetry(): v
       <div className="boot-screen__panel" role="alert">
         <h1 className="boot-screen__title">{t('shell.startupFailed')}</h1>
         <p>{t('shell.startupFailedText')}</p>
-        <p className="muted">
+        <p className="sc-muted">
           <code>{error.code}</code>: {error.message}
         </p>
         <Button variant="primary" icon={<RefreshCw />} onClick={onRetry}>

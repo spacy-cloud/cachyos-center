@@ -1,58 +1,27 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
+/* App-wide basics on top of the framework's reset and base layer. */
 
 body {
-  margin: 0;
   min-width: 20rem;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: var(--text-md);
-  line-height: var(--leading);
+  font-size: var(--sc-size-md);
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3,
-h4,
-p,
-ul,
-ol,
-dl,
-dd,
-figure {
-  margin: 0;
-}
-
-h1,
-h2,
-h3,
 h4 {
-  line-height: var(--leading-tight);
-  font-weight: var(--weight-bold);
+  line-height: var(--sc-lead-tight);
 }
 
 ul,
 ol {
-  padding: 0;
   list-style: none;
 }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
+/* Icons stay inline next to text (the framework resets svg to block). */
+svg {
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 button {
@@ -67,19 +36,23 @@ button[aria-busy='true'] {
   cursor: progress;
 }
 
-a {
-  color: var(--color-accent);
-  text-underline-offset: 0.18em;
+/* Links in running text: marker underline like .sc-link. Only links without a class, so the
+   rule (outside the framework's layers, it always wins) never touches buttons or navigation. */
+a:not([class]) {
+  text-decoration: none;
+  border-bottom: 2px solid var(--sc-mark);
 }
 
-a:hover {
-  color: var(--color-accent-hover);
+a:not([class]):hover {
+  background: var(--sc-mark-strong);
+  border-color: var(--sc-mark-strong);
+  color: var(--sc-mark-ink);
 }
 
 code,
 pre,
 .mono {
-  font-family: var(--font-mono);
+  font-family: var(--sc-font-mono);
   font-size: 0.92em;
   /* Logs and commands must show the exact characters (no "==>" ligatures). */
   font-variant-ligatures: none;
@@ -89,35 +62,8 @@ code {
   overflow-wrap: anywhere;
 }
 
-/* Clearly visible keyboard focus in both themes. */
-:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
 :focus:not(:focus-visible) {
   outline: none;
-}
-
-::selection {
-  background: var(--color-accent-soft);
-}
-
-.sr-only {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0 0 0 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
-}
-
-.muted {
-  color: var(--color-text-muted);
 }
 
 .block {
@@ -126,11 +72,6 @@ code {
 
 .break {
   overflow-wrap: anywhere;
-}
-
-.num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 .spin {
@@ -143,22 +84,19 @@ code {
   }
 }
 
-/* Respect reduced motion: no spinning or animated transitions. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  .spin {
+  .spin,
+  .sc-loader::before,
+  .sc-loader::after,
+  .sc-loader > i {
     animation: none;
   }
 }
 
-svg {
-  flex-shrink: 0;
+/* Mono label in capitals, like the framework's table heads. */
+.cc-label {
+  font: 500 var(--sc-size-2xs) / 1.4 var(--sc-font-mono);
+  letter-spacing: var(--sc-track-label);
+  text-transform: uppercase;
+  color: var(--sc-muted);
 }

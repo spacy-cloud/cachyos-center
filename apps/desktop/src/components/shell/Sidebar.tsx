@@ -79,10 +79,10 @@ export function Sidebar({ route }: { route: Route }) {
                 <span className="nav-link__label">{label}</span>
                 {item.page === 'updates' && updateCount > 0 ? (
                   <>
-                    <span className="nav-link__badge" aria-hidden="true">
+                    <span className="nav-link__badge sc-count" aria-hidden="true">
                       {updateCount}
                     </span>
-                    <span className="sr-only">, {t('nav.updatesBadge', { count: updateCount })}</span>
+                    <span className="sc-visually-hidden">, {t('nav.updatesBadge', { count: updateCount })}</span>
                   </>
                 ) : null}
               </a>

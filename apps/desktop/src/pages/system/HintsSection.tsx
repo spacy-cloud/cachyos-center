@@ -12,7 +12,7 @@ export function HintsSection({ updaters }: { updaters: readonly ExternalUpdater[
   const { t } = useI18n();
   return (
     <Card title={t('hints.title')} icon={<BookOpen />} className="card--wide">
-      <p className="muted">{t('hints.text')}</p>
+      <p className="sc-muted">{t('hints.text')}</p>
       <ul className="link-list">
         <li>
           <ExternalLink url={DOC_URLS.cachyosPostInstall}>{t('hints.cachyosPostInstall')}</ExternalLink>
@@ -26,9 +26,9 @@ export function HintsSection({ updaters }: { updaters: readonly ExternalUpdater[
       </ul>
       <h3 className="card__subtitle">{t('health.updaters')}</h3>
       {updaters === null ? (
-        <p className="muted">{t('common.unknown')}</p>
+        <p className="sc-muted">{t('common.unknown')}</p>
       ) : updaters.length === 0 ? (
-        <p className="muted">{t('health.updaters.none')}</p>
+        <p className="sc-muted">{t('health.updaters.none')}</p>
       ) : (
         <ul className="updater-list">
           {updaters.map((updater) => (
@@ -37,7 +37,7 @@ export function HintsSection({ updaters }: { updaters: readonly ExternalUpdater[
               <Badge tone="neutral">{t(updater.scope === 'user' ? 'health.updaters.scope.user' : 'health.updaters.scope.system')}</Badge>
               <Badge tone={updater.active ? 'warning' : 'neutral'}>{updater.active ? t('common.active') : t('common.inactive')}</Badge>
               <Badge tone="info">{t('health.updaters.external')}</Badge>
-              <span className="muted">{updater.description}</span>
+              <span className="sc-muted">{updater.description}</span>
             </li>
           ))}
         </ul>

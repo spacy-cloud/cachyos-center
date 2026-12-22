@@ -73,7 +73,7 @@ export function ErrorPanel({ error, onRetry, retryLabel, retryBusy, onViewLog, c
           <TerminalCommand command={info.command} hint={t('errorAction.terminalHint')} />
         </div>
       ) : null}
-      <details className="details">
+      <details className="details sc-details">
         <summary>{t('common.technicalDetails')}</summary>
         <dl className="kv kv--compact">
           <div className="kv__row">

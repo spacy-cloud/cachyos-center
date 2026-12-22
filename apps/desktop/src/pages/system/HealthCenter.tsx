@@ -37,7 +37,7 @@ export function HealthCenter({ report }: { report: HealthReport }) {
   return (
     <>
       <Card title={t('health.title')} icon={<HeartPulse />} className="card--wide" id="health">
-        <p className="muted">
+        <p className="sc-muted">
           {t('health.collected')} <TimeText seconds={report.collectedAt} />
         </p>
         {report.items.length === 0 ? (
@@ -50,7 +50,7 @@ export function HealthCenter({ report }: { report: HealthReport }) {
                 <div className="finding__text">
                   <p className="finding__title">
                     {t(`health.kind.${item.kind}`)}
-                    {item.count !== null ? <span className="muted"> · {t('health.count', { count: item.count })}</span> : null}
+                    {item.count !== null ? <span className="sc-muted"> · {t('health.count', { count: item.count })}</span> : null}
                   </p>
                   <p>{t(`health.text.${item.kind}`)}</p>
                   {item.detail ? <p className="finding__detail mono">{item.detail}</p> : null}
@@ -62,7 +62,7 @@ export function HealthCenter({ report }: { report: HealthReport }) {
       </Card>
 
       <Card title={t('health.configFiles')} icon={<FolderOpen />} className="card--wide">
-        <p className="muted">{t('health.configFiles.hint')}</p>
+        <p className="sc-muted">{t('health.configFiles.hint')}</p>
         {report.configFiles.length === 0 ? (
           <p>{t('health.configFiles.none')}</p>
         ) : (
@@ -71,7 +71,7 @@ export function HealthCenter({ report }: { report: HealthReport }) {
               <li key={file.path} className="file-list__item">
                 <code className="break">{file.path}</code>
                 <Badge tone={file.kind === 'pacnew' ? 'warning' : 'neutral'}>.{file.kind}</Badge>
-                {file.modifiedAt !== null ? <span className="muted">{t('health.configFiles.modified', { time: fmt.dateTime(file.modifiedAt) })}</span> : null}
+                {file.modifiedAt !== null ? <span className="sc-muted">{t('health.configFiles.modified', { time: fmt.dateTime(file.modifiedAt) })}</span> : null}
                 <Button size="sm" icon={<FolderOpen />} aria-label={t('health.configFiles.revealLabel', { path: file.path })} onClick={() => void reveal(file.path)}>
                   {t('health.configFiles.reveal')}
                 </Button>
@@ -128,7 +128,7 @@ export function HealthCenter({ report }: { report: HealthReport }) {
             <YesNo value={report.snapshot.canRequestSnapshot} />
           </KeyValue>
         </KeyValueList>
-        <p className="muted">{t('health.snapshot.limit')}</p>
+        <p className="sc-muted">{t('health.snapshot.limit')}</p>
       </Card>
 
       <Card title={t('health.offline')} icon={<ShieldCheck />}>
@@ -163,7 +163,7 @@ export function HealthCenter({ report }: { report: HealthReport }) {
             ))}
           </ul>
         ) : (
-          <p className="muted">{t('health.blockers.none')}</p>
+          <p className="sc-muted">{t('health.blockers.none')}</p>
         )}
       </Card>
     </>

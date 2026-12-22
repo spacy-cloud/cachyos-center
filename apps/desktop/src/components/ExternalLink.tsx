@@ -21,10 +21,10 @@ export function ExternalLink({ url, children, className }: { url: string; childr
   };
   return (
     <span className={`external-link ${className ?? ''}`}>
-      <button type="button" className="link-button" onClick={() => void open()}>
+      <button type="button" className="link-button sc-link" onClick={() => void open()}>
         {children}
         <ExternalIcon className="link-button__icon" aria-hidden="true" />
-        <span className="sr-only"> {t('common.opensInBrowser')}</span>
+        <span className="sc-visually-hidden"> {t('common.opensInBrowser')}</span>
       </button>
       {failed ? (
         <span className="external-link__error" role="alert">

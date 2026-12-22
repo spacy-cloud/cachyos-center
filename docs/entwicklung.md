@@ -24,6 +24,21 @@ cd apps/desktop && npm run tauri dev
 Die Oberfläche läuft auch im Browser mit Mock-Daten (`npm run dev`, dann
 `http://localhost:1420/?scenario=default`; weitere Szenarien siehe `apps/desktop/src/api/mock.ts`).
 
+### Gestaltung
+
+Die Oberfläche nutzt das spacy.cloud Style-Framework als lokale Kopie
+(`apps/desktop/vendor/spacy/`, Stand in `HERKUNFT.md`). `src/main.tsx` lädt zuerst
+`vendor/spacy/dist/spacy.css`, danach die App-Stile aus `src/styles/`:
+
+- Grundbausteine kommen direkt aus dem Framework: `sc-btn`, `sc-input`, `sc-select`,
+  `sc-table`, `sc-tabs`, `sc-tag`, `sc-steps`, `sc-empty`, `sc-details`, `sc-progress`,
+  `sc-visually-hidden` usw.
+- Eigene Stile verwenden nur `--sc-*`-Tokens (Farben, Schriften, Linien, Abstände), keine festen
+  Farben. App-eigene Größen heißen `--cc-*` (`src/styles/tokens.css`).
+- Hell und Dunkel schaltet `data-theme` an `<html>`; das Framework färbt per `light-dark()`.
+- Die Framework-Regeln liegen im Cascade Layer `sc`; App-CSS ohne Layer gewinnt immer. Regeln
+  für Elemente (z. B. `a`) deshalb eng fassen, sonst überschreiben sie Framework-Klassen.
+
 ## Tests
 
 ```bash

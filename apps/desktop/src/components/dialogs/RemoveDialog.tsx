@@ -100,7 +100,7 @@ export function RemoveDialog({ name, critical = false, onClose }: { name: string
               </ul>
             </>
           ) : null}
-          <details className="details">
+          <details className="details sc-details">
             <summary>{t('common.technicalDetails')}</summary>
             <pre className="mono-block">{[dependencyProblem.message, dependencyProblem.detail].filter(Boolean).join('\n')}</pre>
           </details>
@@ -122,7 +122,7 @@ export function RemoveDialog({ name, critical = false, onClose }: { name: string
           <Notice tone="info">
             <p>{t('remove.dialog.userData')}</p>
           </Notice>
-          <p className="muted">{t('plan.polkitNote')}</p>
+          <p className="sc-muted">{t('plan.polkitNote')}</p>
         </>
       ) : null}
       <GuardNotice message={guard.message} />

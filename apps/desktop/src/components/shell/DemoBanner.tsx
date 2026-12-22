@@ -22,7 +22,7 @@ export function DemoBanner() {
       <label htmlFor={id} className="demo-banner__label">
         {t('demo.scenario')}
       </label>
-      <select id={id} className="select select--small" value={backend.scenario ?? 'default'} onChange={(event) => change(event.target.value)}>
+      <select id={id} className="sc-select select--small" value={backend.scenario ?? 'default'} onChange={(event) => change(event.target.value)}>
         {backend.scenarios.map((scenario) => (
           <option key={scenario} value={scenario}>
             {scenario}

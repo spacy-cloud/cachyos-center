@@ -39,7 +39,7 @@ export function OperationLog({ lines, focusRequest = 0 }: { lines: readonly stri
         <h3 className="operation-log__title">{t('operation.log')}</h3>
         {!follow ? (
           <>
-            <span className="muted">{t('operation.logPaused')}</span>
+            <span className="sc-muted">{t('operation.logPaused')}</span>
             {/* The button disappears once the log follows again: the log takes the focus. */}
             <Button size="sm" variant="ghost" icon={<ArrowDownToLine />} data-focus-fallback={logId} onClick={() => setFollow(true)}>
               {t('operation.logJumpToEnd')}

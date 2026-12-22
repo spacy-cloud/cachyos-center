@@ -56,7 +56,7 @@ export function HyprlandSection() {
               <li key={monitor.name} className="monitor-list__item">
                 <span className="mono">{monitor.name}</span>
                 <span>{monitor.description}</span>
-                <span className="muted">
+                <span className="sc-muted">
                   {t('system.hyprland.monitorValue', {
                     width: monitor.width,
                     height: monitor.height,
@@ -64,14 +64,14 @@ export function HyprlandSection() {
                     scale: fmt.number(monitor.scale),
                   })}
                 </span>
-                {monitor.activeWorkspace ? <span className="muted">{t('system.hyprland.monitorWorkspace', { name: monitor.activeWorkspace })}</span> : null}
+                {monitor.activeWorkspace ? <span className="sc-muted">{t('system.hyprland.monitorWorkspace', { name: monitor.activeWorkspace })}</span> : null}
                 {monitor.focused ? <Badge tone="accent">{t('system.hyprland.focused')}</Badge> : null}
               </li>
             ))}
           </ul>
         </>
       ) : null}
-      <p className="muted">{t('system.hyprland.readonly')}</p>
+      <p className="sc-muted">{t('system.hyprland.readonly')}</p>
     </Card>
   );
 }

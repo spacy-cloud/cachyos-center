@@ -187,10 +187,10 @@ export function AutoUpdateSection() {
       />
 
       <fieldset className="fieldset" disabled={current.policy === 'off' || !data.helperAvailable}>
-        <legend className="field__label">{t('settings.auto.window')}</legend>
+        <legend className="sc-field-label">{t('settings.auto.window')}</legend>
         <div className="weekday-picker" role="group" aria-label={t('settings.auto.weekdays')}>
           {WEEKDAYS.map((day) => (
-            <label key={day} className="weekday" title={t(`weekday.long.${day}`)}>
+            <label key={day} className="weekday sc-check" title={t(`weekday.long.${day}`)}>
               <input
                 type="checkbox"
                 checked={current.weekdays.includes(day)}
@@ -203,21 +203,21 @@ export function AutoUpdateSection() {
             </label>
           ))}
         </div>
-        {!weekdaysValid ? <p className="field__error">{t('settings.auto.weekdayRequired')}</p> : null}
-        <div className="field field--inline">
-          <label className="field__label" htmlFor={timeId}>
+        {!weekdaysValid ? <p className="sc-error">{t('settings.auto.weekdayRequired')}</p> : null}
+        <div className="field sc-field field--inline">
+          <label className="sc-field-label" htmlFor={timeId}>
             {t('settings.auto.time')}
           </label>
           <input
             id={timeId}
             type="time"
-            className="input input--time"
+            className="sc-input input--time"
             value={current.time}
             onChange={(event) => update({ time: event.target.value })}
             aria-invalid={!timeValid}
           />
         </div>
-        {!timeValid ? <p className="field__error">{t('settings.auto.timeInvalid')}</p> : null}
+        {!timeValid ? <p className="sc-error">{t('settings.auto.timeInvalid')}</p> : null}
         <Checkbox
           label={t('settings.auto.requireSnapshot')}
           hint={t('settings.auto.requireSnapshotHint')}
@@ -243,7 +243,7 @@ export function AutoUpdateSection() {
           {applied ? t('settings.auto.applied') : dirty ? t('settings.auto.unsaved') : ''}
         </span>
       </div>
-      <p className="field__hint">{t('settings.auto.applyHint')}</p>
+      <p className="sc-hint">{t('settings.auto.applyHint')}</p>
       {applyError ? <ErrorPanel error={applyError} announce onRetry={() => void apply()} focusFallback={applyId} /> : null}
 
       <h3 className="card__subtitle">{t('settings.auto.status')}</h3>
@@ -256,7 +256,7 @@ export function AutoUpdateSection() {
             <>
               {timerResultText(data.lastResult, t)}
               {data.lastResult.summary ? (
-                <span className="muted block break">{t('common.technicalDetail', { detail: data.lastResult.summary })}</span>
+                <span className="sc-muted block break">{t('common.technicalDetail', { detail: data.lastResult.summary })}</span>
               ) : null}
             </>
           ) : (
@@ -272,7 +272,7 @@ export function AutoUpdateSection() {
               {data.externalUpdaters.map((updater) => (
                 <li key={`${updater.scope}-${updater.name}`}>
                   <code>{updater.name}</code> <Badge tone="info">{t('settings.auto.externalManaged')}</Badge>{' '}
-                  <span className="muted">{updater.active ? t('common.active') : t('common.inactive')}</span>
+                  <span className="sc-muted">{updater.active ? t('common.active') : t('common.inactive')}</span>
                 </li>
               ))}
             </ul>
@@ -290,7 +290,7 @@ export function AutoUpdateSection() {
           <Button icon={<Newspaper />} busy={ackBusy} disabled={!data.helperAvailable} onClick={() => void acknowledgeNews()}>
             {t('settings.auto.newsAckButton')}
           </Button>
-          <p className="field__hint">{t('settings.auto.newsAckHint')}</p>
+          <p className="sc-hint">{t('settings.auto.newsAckHint')}</p>
           <p role="status" className="apply-row__status">
             {ackDone !== null ? t('settings.auto.newsAckDone', { date: fmt.dateTime(ackDone) }) : ''}
           </p>
