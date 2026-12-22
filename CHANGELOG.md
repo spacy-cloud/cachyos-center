@@ -38,6 +38,10 @@ Alle nennenswerten Änderungen dieses Projekts. Format angelehnt an
   der Gesamtgröße. Vorher blieb er auch nach dem Aufräumen stehen.
 
 ### Sicherheit
+- Abhängigkeiten mit neuen Sicherheitsmeldungen aktualisiert: tokio 1.54.1, rmcp 3.12.1,
+  rustix 1.1.6, url 2.5.9, cookie 0.18.3; vite 8.3.8, eslint 10.16, typescript-eslint 8.74 und
+  `npm audit fix` (keine offenen Meldungen). Das Paket verlangt `sqlite>=3.54.0`
+  (RUSTSEC-2026-0459 betrifft nur die gebündelte SQLite-Quelle, die hier nicht gebaut wird).
 - Jede schreibende Helper-Methode prüft den Bus-Absender per Polkit, auch das Abbrechen (eigene
   Aktion `org.cachyos-center.packages.cancel`); der Polkit-Codepfad ist gegen eine
   Test-Authority getestet.
