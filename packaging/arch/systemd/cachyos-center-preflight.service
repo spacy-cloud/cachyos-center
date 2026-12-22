@@ -1,6 +1,6 @@
 [Unit]
 Description=cachyos-center scheduled update check or preparation
-Documentation=https://github.com/Jojo252511/cachyos-center/blob/main/docs/automatische-updates.md
+Documentation=https://github.com/spacy-cloud/cachyos-center/blob/main/docs/automatische-updates.md
 After=network-online.target
 Wants=network-online.target
 # A running package manager is never interrupted: the preflight waits with a

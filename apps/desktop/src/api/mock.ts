@@ -69,6 +69,7 @@ import {
   type PackageDef,
   type UpdateDef,
 } from './mockData';
+import { isOpenableUrl } from '../lib/links';
 
 /** Space `paccache -r` would free in the demo cache (old package versions). */
 const CACHE_RECLAIMABLE = Math.round(1.4 * GIB);
@@ -102,7 +103,6 @@ const INSTALL_MAX_AGE = HOUR;
 const ACTIVE_STATES: readonly OperationState[] = ['checking', 'awaitingAuthorization', 'preparing', 'downloading', 'installing'];
 const CANCELLABLE: readonly OperationState[] = ['awaitingAuthorization', 'preparing', 'downloading'];
 const TERMINAL: readonly OperationState[] = ['succeeded', 'failed', 'needsAttention', 'cancelledBeforeCommit'];
-const ALLOWED_HOSTS = ['archlinux.org', 'wiki.archlinux.org', 'man.archlinux.org', 'cachyos.org', 'wiki.cachyos.org', 'github.com'];
 
 interface MockOperation {
   op: Operation;
@@ -1133,12 +1133,8 @@ function diagnosticReport(state: MockState): string {
 }
 
 function validateUrl(url: string): void {
-  const match = /^https:\/\/([^/:@\s]+)(\/[^\s]*)?$/.exec(url);
-  const host = match?.[1]?.toLowerCase();
-  if (!host || !ALLOWED_HOSTS.includes(host)) throw appError('INVALID_INPUT', `host ${host ?? '?'} is not allowed`);
-  if (host === 'github.com' && !(match?.[2] ?? '').toLowerCase().startsWith('/jojo252511/cachyos-center')) {
-    throw appError('INVALID_INPUT', 'only the project repository can be opened on GitHub');
-  }
+  // Same rules as the backend allowlist (mirrored in lib/links.ts).
+  if (!isOpenableUrl(url)) throw appError('INVALID_INPUT', 'this link cannot be opened');
 }
 
 // ---------------------------------------------------------------------------

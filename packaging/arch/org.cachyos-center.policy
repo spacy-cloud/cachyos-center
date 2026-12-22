@@ -10,7 +10,7 @@
 -->
 <policyconfig>
   <vendor>cachyos-center</vendor>
-  <vendor_url>https://github.com/Jojo252511/cachyos-center</vendor_url>
+  <vendor_url>https://github.com/spacy-cloud/cachyos-center</vendor_url>
   <icon_name>cachyos-center</icon_name>
 
   <action id="org.cachyos-center.packages.upgrade">

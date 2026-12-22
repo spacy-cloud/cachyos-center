@@ -1,6 +1,6 @@
 [Unit]
 Description=cachyos-center privileged helper
-Documentation=https://github.com/Jojo252511/cachyos-center/blob/main/docs/sicherheitsmodell.md
+Documentation=https://github.com/spacy-cloud/cachyos-center/blob/main/docs/sicherheitsmodell.md
 
 [Service]
 Type=dbus

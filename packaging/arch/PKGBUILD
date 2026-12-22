@@ -1,4 +1,4 @@
-# Maintainer: cachyos-center contributors <https://github.com/Jojo252511/cachyos-center>
+# Maintainer: cachyos-center contributors <https://github.com/spacy-cloud/cachyos-center>
 #
 # Build a published tag (from v0.1.0 on): makepkg -si
 # Build from this working tree:    CC_LOCAL_SOURCE=1 makepkg -f
@@ -14,7 +14,7 @@ pkgver=0.1.0
 pkgrel=1
 pkgdesc="Systemübersicht, sichere Updates und Softwareverwaltung für CachyOS mit Hyprland (Community-Projekt)"
 arch=('x86_64')
-url="https://github.com/Jojo252511/cachyos-center"
+url="https://github.com/spacy-cloud/cachyos-center"
 license=('GPL-3.0-or-later')
 depends=(
   'pacman'
@@ -43,7 +43,7 @@ options=('!lto' '!debug')
 if [[ -n "${CC_LOCAL_SOURCE:-}" ]]; then
   source=("$pkgname::git+file://$(realpath "$startdir/../..")")
 else
-  source=("$pkgname::git+https://github.com/Jojo252511/cachyos-center.git#tag=v$pkgver")
+  source=("$pkgname::git+https://github.com/spacy-cloud/cachyos-center.git#tag=v$pkgver")
 fi
 sha256sums=('SKIP')
 

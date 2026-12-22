@@ -86,7 +86,7 @@ die Abweichung und startet nach erneuter Bestätigung einen neuen Vorgang mit `a
 
 | Command | Argumente | Rückgabe | Hinweise |
 |---|---|---|---|
-| `open_external` | `url: string` | `void` | nur `https://` auf freigegebenen Hosts (archlinux.org, wiki.archlinux.org, cachyos.org, wiki.cachyos.org, github.com/Jojo252511/cachyos-center, man.archlinux.org); nur nach Nutzeraktion |
+| `open_external` | `url: string` | `void` | nur `https://` auf freigegebenen Hosts (archlinux.org, wiki.archlinux.org, cachyos.org, wiki.cachyos.org, github.com/spacy-cloud/cachyos-center, man.archlinux.org); nur nach Nutzeraktion |
 | `reveal_config_file` | `path: string` | `void` | nur `.pacnew`/`.pacsave` unter `/etc` aus `HealthReport.configFiles` |
 | `write_clipboard` | `text: string` | `void` | nur nach Nutzeraktion (Diagnose, Host-Konfiguration) |
 

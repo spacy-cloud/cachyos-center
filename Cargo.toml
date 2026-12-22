@@ -25,8 +25,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.89"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/Jojo252511/cachyos-center"
-homepage = "https://github.com/Jojo252511/cachyos-center"
+repository = "https://github.com/spacy-cloud/cachyos-center"
 authors = ["cachyos-center contributors"]
 
 [workspace.dependencies]
