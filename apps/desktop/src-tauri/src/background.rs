@@ -91,14 +91,21 @@ fn spawn_hyprland_events(app: AppHandle) {
     };
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<()>();
     std::thread::spawn(move || {
-        let Ok(events) = ipc.events() else {
-            return;
-        };
-        for line in events {
-            if cachyos_center_system::hyprland::is_relevant_event(&line) && tx.send(()).is_err() {
-                break;
+        use cachyos_center_system::hyprland::{HyprEvent, is_relevant_event};
+        use std::ops::ControlFlow;
+        // Reconnects when the event connection drops; pauses grow up to 30 s while the
+        // socket is unreachable. A disconnect also refreshes the view (it shows the state).
+        ipc.follow_events(Duration::from_secs(30), |event| {
+            let changed = match event {
+                HyprEvent::Line(line) => is_relevant_event(&line),
+                HyprEvent::Reconnected | HyprEvent::Disconnected => true,
+            };
+            if changed && tx.send(()).is_err() {
+                // The window is gone; this also ends the thread while Hyprland is away.
+                return ControlFlow::Break(());
             }
-        }
+            ControlFlow::Continue(())
+        });
     });
     tauri::async_runtime::spawn(async move {
         while rx.recv().await.is_some() {

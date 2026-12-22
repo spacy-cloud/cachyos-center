@@ -104,9 +104,120 @@ impl HyprIpc {
     }
 
     /// Opens the event socket for line based events (`event>>data`).
+    ///
+    /// Lines are decoded lossily: window titles are arbitrary bytes, and one title that is not
+    /// UTF-8 must not end the stream. Overlong lines are skipped. The iterator ends when the
+    /// connection ends (the socket was closed).
     pub fn events(&self) -> std::io::Result<impl Iterator<Item = String>> {
+        // Same check as for the request socket: only a socket of the own user, no symlink.
+        if !is_own_socket(&self.event_socket()) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                "the Hyprland event socket is missing or not owned by this user",
+            ));
+        }
         let stream = UnixStream::connect(self.event_socket())?;
-        Ok(BufReader::new(stream).lines().map_while(Result::ok))
+        Ok(EventLines {
+            reader: BufReader::new(stream),
+            buf: Vec::new(),
+        })
+    }
+
+    /// Follows the event socket and reconnects after the connection ended or failed, with a
+    /// growing pause (up to `max_pause`). `on_event` decides whether to go on.
+    ///
+    /// This covers a dropped connection of the running Hyprland instance. A restarted
+    /// Hyprland has a new instance signature (and the app, a Wayland client, ends with the old
+    /// compositor anyway); it is not searched for.
+    pub fn follow_events(
+        &self,
+        max_pause: Duration,
+        mut on_event: impl FnMut(HyprEvent) -> std::ops::ControlFlow<()>,
+    ) {
+        let mut pause = Duration::from_millis(500);
+        // Set after every connection or failed attempt: the next successful connection may
+        // have missed changes and reports `Reconnected`.
+        let mut connected_before = false;
+        loop {
+            if let Ok(events) = self.events() {
+                // After a reconnect the state may have changed in between.
+                if connected_before && on_event(HyprEvent::Reconnected).is_break() {
+                    return;
+                }
+                for line in events {
+                    // Only a connection that delivers events counts as healthy; one that is
+                    // accepted and closed right away keeps the growing pause.
+                    pause = Duration::from_millis(500);
+                    if on_event(HyprEvent::Line(line)).is_break() {
+                        return;
+                    }
+                }
+            }
+            connected_before = true;
+            if on_event(HyprEvent::Disconnected).is_break() {
+                return;
+            }
+            std::thread::sleep(pause);
+            pause = (pause * 2).min(max_pause);
+        }
+    }
+}
+
+/// Event of [`HyprIpc::follow_events`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum HyprEvent {
+    /// One line of the event socket (`event>>data`).
+    Line(String),
+    /// The connection ended or could not be opened; a reconnect follows after a pause.
+    Disconnected,
+    /// Connected again after a disconnect.
+    Reconnected,
+}
+
+/// Longest accepted event line; longer lines (huge window titles) are skipped.
+const MAX_EVENT_LINE: usize = 64 * 1024;
+
+struct EventLines<R> {
+    reader: BufReader<R>,
+    buf: Vec<u8>,
+}
+
+impl<R: Read> Iterator for EventLines<R> {
+    type Item = String;
+
+    fn next(&mut self) -> Option<String> {
+        loop {
+            self.buf.clear();
+            let mut skipping = false;
+            loop {
+                let available = match self.reader.fill_buf() {
+                    Ok([]) => return None,
+                    Ok(bytes) => bytes,
+                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                    Err(_) => return None,
+                };
+                let (chunk, done) = match available.iter().position(|b| *b == b'\n') {
+                    Some(i) => (&available[..i], Some(i + 1)),
+                    None => (available, None),
+                };
+                if !skipping {
+                    if self.buf.len() + chunk.len() > MAX_EVENT_LINE {
+                        skipping = true;
+                        self.buf.clear();
+                    } else {
+                        self.buf.extend_from_slice(chunk);
+                    }
+                }
+                let used = done.unwrap_or(available.len());
+                self.reader.consume(used);
+                if done.is_some() {
+                    break;
+                }
+            }
+            if !skipping {
+                return Some(String::from_utf8_lossy(&self.buf).into_owned());
+            }
+        }
     }
 }
 
@@ -278,6 +389,83 @@ mod tests {
         assert_eq!(info.active_workspace.as_deref(), Some("3"));
         assert_eq!(info.workspace_count, Some(3));
         assert_eq!(info.app_class, APP_ID);
+    }
+
+    #[test]
+    fn event_lines_survive_bytes_that_are_not_utf8() {
+        let data: Vec<u8> = [
+            b"workspace>>1\n".as_slice(),
+            b"activewindow>>kitty,\xff\xfe title\n",
+            b"workspace>>2\n",
+        ]
+        .concat();
+        let lines: Vec<String> = EventLines {
+            reader: BufReader::new(data.as_slice()),
+            buf: Vec::new(),
+        }
+        .collect();
+        assert_eq!(lines.len(), 3, "{lines:?}");
+        assert_eq!(lines[0], "workspace>>1");
+        assert!(lines[1].starts_with("activewindow>>kitty,"));
+        assert_eq!(lines[2], "workspace>>2");
+    }
+
+    #[test]
+    fn overlong_event_lines_are_skipped() {
+        let mut data = b"workspace>>1\n".to_vec();
+        data.extend(std::iter::repeat_n(b'x', MAX_EVENT_LINE + 10));
+        data.extend_from_slice(b"\nworkspace>>2\n");
+        let lines: Vec<String> = EventLines {
+            // A small buffer makes the long line arrive in many pieces.
+            reader: BufReader::with_capacity(64, data.as_slice()),
+            buf: Vec::new(),
+        }
+        .collect();
+        assert_eq!(lines, vec!["workspace>>1", "workspace>>2"]);
+    }
+
+    #[test]
+    fn follow_events_reconnects_after_the_socket_closed() {
+        use std::os::unix::net::UnixListener;
+        let dir = tempfile::tempdir().unwrap();
+        let hypr = dir.path().join("hypr").join("test");
+        std::fs::create_dir_all(&hypr).unwrap();
+        let _control = UnixListener::bind(hypr.join(".socket.sock")).unwrap();
+        let events = UnixListener::bind(hypr.join(".socket2.sock")).unwrap();
+        let runtime = dir.path().display().to_string();
+        let ipc = HyprIpc::discover_with(|k| match k {
+            "HYPRLAND_INSTANCE_SIGNATURE" => Some("test".into()),
+            "XDG_RUNTIME_DIR" => Some(runtime.clone()),
+            _ => None,
+        })
+        .unwrap();
+        // First connection: one event, then Hyprland closes the socket (restart).
+        // Second connection: one more event.
+        let server = std::thread::spawn(move || {
+            for line in [b"workspace>>1\n".as_slice(), b"workspace>>2\n".as_slice()] {
+                let (mut conn, _) = events.accept().unwrap();
+                conn.write_all(line).unwrap();
+            }
+        });
+        let mut seen = Vec::new();
+        ipc.follow_events(Duration::from_millis(50), |event| {
+            seen.push(event.clone());
+            if event == HyprEvent::Line("workspace>>2".into()) {
+                std::ops::ControlFlow::Break(())
+            } else {
+                std::ops::ControlFlow::Continue(())
+            }
+        });
+        server.join().unwrap();
+        assert_eq!(
+            seen,
+            vec![
+                HyprEvent::Line("workspace>>1".into()),
+                HyprEvent::Disconnected,
+                HyprEvent::Reconnected,
+                HyprEvent::Line("workspace>>2".into()),
+            ]
+        );
     }
 
     #[test]
